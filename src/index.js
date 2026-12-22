@@ -66,12 +66,13 @@ const JSON_HEADERS = { 'Content-Type': 'application/json', Accept: 'application/
 /** The incident as the viewer sees it: Jira's own permissions decide. */
 async function readIssue(issueKey) {
   const response = await api.asUser().requestJira(
-    route`/rest/api/3/issue/${issueKey}?fields=summary,project,status`, { headers: { Accept: 'application/json' } });
+    route`/rest/api/3/issue/${issueKey}?fields=summary,project,status,assignee,reporter`, { headers: { Accept: 'application/json' } });
   if (response.status === 404 || response.status === 403) return { error: `${issueKey} does not exist or you cannot see it.` };
   if (!response.ok) return { error: `Jira could not read ${issueKey} (HTTP ${response.status}).` };
   const issue = await response.json();
   return { issue: { key: issue.key, summary: issue.fields?.summary || '', projectId: issue.fields?.project?.id || null,
-    projectKey: issue.fields?.project?.key || null, status: issue.fields?.status?.name || null } };
+    projectKey: issue.fields?.project?.key || null, status: issue.fields?.status?.name || null,
+    assignee: issue.fields?.assignee || null, reporter: issue.fields?.reporter || null } };
 }
 
 /** Which of these incident keys the viewer may see: one JQL search per 100 keys, as the viewer. */
@@ -113,24 +114,24 @@ async function graphCall(query, variables, operationName) {
 /** Teams the graph links to the incident's Jira project, and whether the viewer is on one. */
 async function loggerCheck({ cloudId, issue, accountId }) {
   if (!issue?.projectId || !cloudId) return judgeMembership({ teams: [], accountId, reason: 'Teamwork Graph was not queried (no project context).' });
-  const answer = await graphCall(TEAMS_BY_SPACE_QUERY, { spaceAri: projectAri(cloudId, issue.projectId) }, 'RingdownTeamsBySpace');
+  const answer = await graphCall(TEAMS_BY_SPACE_QUERY, { spaceAri: projectAri(cloudId, issue.projectId) }, 'ringdown_teamsBySpace');
   if (!answer.data) {
     return judgeMembership({ teams: [], accountId,
       reason: answer.denied ? `Teamwork Graph refused the read (${answer.denied}). Ask a site admin to grant the read:graph scopes to Ringdown.` : `Teamwork Graph unavailable (${answer.failed}).` });
   }
   const teams = await Promise.all(parseTeams(answer.data).slice(0, MAX_TEAMS).map(async (t) => {
-    const m = await graphCall(TEAM_MEMBERS_QUERY, { teamAri: t.id }, 'RingdownTeamMembers');
+    const m = await graphCall(TEAM_MEMBERS_QUERY, { teamAri: t.id }, 'ringdown_teamMembers');
     return { ...t, members: m.data ? parseMembers(m.data) : null };
   }));
   return judgeMembership({ teams, accountId });
 }
 
 /** Assignee, reporter and recent commenters of the incident, from the graph. */
-async function incidentPeople({ cloudId, issueId }) {
+async function incidentPeople({ cloudId, issueId, issue }) {
   if (!issueId || !cloudId) return { status: 'UNKNOWN', people: [], reason: 'No incident context.' };
-  const answer = await graphCall(PEOPLE_QUERY, { id: issueAri(cloudId, issueId), since: COMMENT_WINDOW }, 'RingdownIncidentPeople');
+  const answer = await graphCall(PEOPLE_QUERY, { id: issueAri(cloudId, issueId), since: COMMENT_WINDOW }, 'ringdown_incidentPeople');
   if (!answer.data) return { status: 'UNKNOWN', people: [], reason: answer.denied || answer.failed };
-  const people = parsePeople(answer.data);
+  const people = parsePeople(answer.data, issue);
   return people.length ? { status: 'OK', people } : { status: 'UNKNOWN', people: [], reason: 'The graph returned no people for this incident (rows are omitted until an admin grants the read:graph scopes).' };
 }
 
@@ -170,7 +171,7 @@ resolver.define('getPanel', async ({ payload, context }) => {
   if (!v) return out;
   const [check, people, receipts] = await Promise.all([
     loggerCheck({ cloudId: context?.cloudId, issue: read.issue, accountId }),
-    incidentPeople({ cloudId: context?.cloudId, issueId: payload?.issueId || context?.extension?.issue?.id }),
+    incidentPeople({ cloudId: context?.cloudId, issueId: payload?.issueId || context?.extension?.issue?.id, issue: read.issue }),
     service.listReceipts({ issueKey }),
   ]);
   return { ...out, ...v, loggerCheck: check, people, receipts: receipts.slice(-40), psaps: dir.psaps };

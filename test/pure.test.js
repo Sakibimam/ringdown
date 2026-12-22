@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseWhen, formatLocal, zoneLabel, zonedToMs } from '../src/part4/time.js';
-import { classify, judgeMembership, loggerDecision, parseTeams, parseMembers, parsePeople, projectAri, userAri } from '../src/core/twg.js';
+import { PEOPLE_QUERY, TEAMS_BY_SPACE_QUERY, TEAM_MEMBERS_QUERY, classify, judgeMembership, loggerDecision, parseTeams, parseMembers, parsePeople, projectAri, userAri } from '../src/core/twg.js';
 import { parseDirectory } from '../src/core/directory.js';
 
 const NOW = new Date('2026-12-22T14:25:00Z'); // 09:25 in New York (UTC-5)
@@ -38,12 +38,20 @@ test('classify: 200 with rows, denied by status, by GraphQL error, by thrown err
   assert.ok(classify({ status: 500, body: { errors: [{ message: 'boom' }] } }).failed);
 });
 
+test('Teamwork Graph operations are named [company]_[operation] and never query jiraWorkItem', () => {
+  for (const q of [TEAMS_BY_SPACE_QUERY, TEAM_MEMBERS_QUERY, PEOPLE_QUERY]) {
+    assert.match(/^query (\w+)/.exec(q)[1], /^[a-z]{3,}_[A-Za-z]{4,}$/);
+    assert.ok(!/\bjiraWorkItem\(/.test(q));
+  }
+});
+
 test('Teamwork Graph parsing', () => {
   assert.deepEqual(parseTeams({ atlassianTeamsBySpace: { edges: [{ node: { id: 'ari:t1', displayName: 'NOC' } }, { node: {} }] } }), [{ id: 'ari:t1', name: 'NOC' }]);
   assert.deepEqual(parseMembers({ atlassianTeamMembers: { edges: [{ node: { id: 'ari:cloud:identity::user/abc', name: 'Ann' } }, { node: { accountId: 'x1' } }] } }),
     [{ accountId: 'abc', name: 'Ann' }, { accountId: 'x1', name: null }]);
-  assert.deepEqual(parsePeople({ jiraWorkItem: { assignee: { id: 'ari:cloud:identity::user/a', name: 'A' }, reporter: null },
-    jiraWorkItemComments: { edges: [{ node: { author: { id: 'ari:cloud:identity::user/b', name: 'B' } } }] } }).map((p) => p.role), ['assignee', 'commenter']);
+  assert.deepEqual(parsePeople({
+    jiraWorkItemComments: { edges: [{ node: { author: { id: 'ari:cloud:identity::user/b', name: 'B' } } }] } }).map((p) => p.role), ['commenter']);
+  assert.deepEqual(parsePeople({}, { assignee: { accountId: 'a', displayName: 'A' }, reporter: null }).map((p) => p.role), ['assignee']);
   assert.equal(projectAri('c1', '10001'), 'ari:cloud:jira:c1:project/10001');
   assert.equal(userAri('abc'), 'ari:cloud:identity::user/abc');
 });

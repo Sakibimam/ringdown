@@ -2,22 +2,24 @@
 // index.js makes the calls; this file owns the query text, reads the answers and decides who may log.
 //
 // Curated queries used (no registration step): atlassianTeamsBySpace(spaceAri),
-// atlassianTeamMembers(teamAri), jiraWorkItem(id) and jiraWorkItemComments(id, since).
+// atlassianTeamMembers(teamAri) and jiraWorkItemComments(id, since). The Forge gateway
+// (/graphql/twg) requires every operation name to be `[company]_[operation]` (company >= 3
+// chars, operation >= 4) and has no top-level jiraWorkItem field, so the assignee and
+// reporter come from the Jira REST issue and only commenters come from the graph.
 // A scope the admin has not granted is not an error: rows are silently omitted,
 // so an empty answer is UNKNOWN, never "not a member".
 
-export const TEAMS_BY_SPACE_QUERY = `query RingdownTeamsBySpace($spaceAri: ID!) {
+export const TEAMS_BY_SPACE_QUERY = `query ringdown_teamsBySpace($spaceAri: ID!) {
   atlassianTeamsBySpace(spaceAri: $spaceAri, first: 25) {
     edges { node { ... on AtlassianTeam { id displayName } } }
   }
 }`;
-export const TEAM_MEMBERS_QUERY = `query RingdownTeamMembers($teamAri: ID!) {
+export const TEAM_MEMBERS_QUERY = `query ringdown_teamMembers($teamAri: ID!) {
   atlassianTeamMembers(teamAri: $teamAri, first: 25) {
     edges { node { ... on AtlassianUser { id accountId name } } }
   }
 }`;
-export const PEOPLE_QUERY = `query RingdownIncidentPeople($id: ID!, $since: String!) {
-  jiraWorkItem(id: $id) { assignee { id name } reporter { id name } }
+export const PEOPLE_QUERY = `query ringdown_incidentPeople($id: ID!, $since: String!) {
   jiraWorkItemComments(id: $id, since: $since, first: 25) {
     edges { node { ... on JiraWorkItemComment { author { id name } } } }
   }
@@ -51,12 +53,14 @@ export const parseMembers = (data) => (data?.atlassianTeamMembers?.edges || [])
   .map((e) => e?.node).filter((n) => n?.id || n?.accountId)
   .map((n) => ({ accountId: n.accountId || accountOf(n.id), name: n.name || null }));
 
-/** People already on the incident, from the work item and its recent comments. */
-export function parsePeople(data) {
+/** People already on the incident: Jira's assignee and reporter ({ accountId, displayName }) plus the graph's recent commenters. */
+export function parsePeople(data, issue = {}) {
   const out = [];
   const add = (u, role) => { if (u?.id) out.push({ accountId: accountOf(u.id), name: u.name || null, role }); };
-  add(data?.jiraWorkItem?.assignee, 'assignee');
-  add(data?.jiraWorkItem?.reporter, 'reporter');
+  for (const role of ['assignee', 'reporter']) {
+    const u = issue?.[role];
+    if (u?.accountId) out.push({ accountId: u.accountId, name: u.displayName || null, role });
+  }
   for (const e of data?.jiraWorkItemComments?.edges || []) add(e?.node?.author, 'commenter');
   return out;
 }

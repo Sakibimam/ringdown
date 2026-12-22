@@ -47,8 +47,8 @@ test('access: anonymous callers are refused; an incident the user cannot see is 
 test('logNotification through the resolver reads Teamwork Graph team membership as the viewer', async () => {
   await ready();
   await asNoc('declareOutage', declarePayload());
-  twg.answers.RingdownTeamsBySpace = () => ({ atlassianTeamsBySpace: { edges: [{ node: { id: 'ari:cloud:identity::team/noc', displayName: 'NOC' } }] } });
-  twg.answers.RingdownTeamMembers = () => ({ atlassianTeamMembers: { edges: [{ node: { id: 'ari:cloud:identity::user/dana', accountId: 'dana', name: 'Dana' } }] } });
+  twg.answers.ringdown_teamsBySpace = () => ({ atlassianTeamsBySpace: { edges: [{ node: { id: 'ari:cloud:identity::team/noc', displayName: 'NOC' } }] } });
+  twg.answers.ringdown_teamMembers = () => ({ atlassianTeamMembers: { edges: [{ node: { id: 'ari:cloud:identity::user/dana', accountId: 'dana', name: 'Dana' } }] } });
   const blocked = await asNoc('logNotification', { issueKey: 'INC-204', obligationId: 'PSAP_NOTICE:harlan-911', channel: 'phone+email', useDraft: true });
   assert.equal(blocked.ok, false);
   assert.match(blocked.errors.join(), /Only members of NOC/);
@@ -68,7 +68,7 @@ test('Teamwork Graph silent (scope not granted): logging still works and the rec
   assert.equal(ok.ok, true);
   assert.equal(ok.notification.loggerCheck, 'UNKNOWN');
   const denied = async () => new Response(JSON.stringify({ errors: [{ message: 'forbidden: scope not granted' }] }), { status: 403 });
-  twg.answers.RingdownTeamsBySpace = denied;
+  twg.answers.ringdown_teamsBySpace = denied;
   const panel = await asNoc('getPanel', {}, { issue: { key: 'INC-204', id: '20000' } });
   assert.equal(panel.loggerCheck.status, 'UNKNOWN');
   assert.match(panel.loggerCheck.reason, /refused the read/);
@@ -77,13 +77,13 @@ test('Teamwork Graph silent (scope not granted): logging still works and the rec
 test('panel shows who is already on the incident from jiraWorkItemComments', async () => {
   await ready();
   await asNoc('declareOutage', declarePayload());
-  twg.answers.RingdownIncidentPeople = () => ({
-    jiraWorkItem: { assignee: { id: 'ari:cloud:identity::user/dana', name: 'Dana' }, reporter: null },
+  site.issues.get('INC-204').fields.assignee = { accountId: 'dana', displayName: 'Dana' };
+  twg.answers.ringdown_incidentPeople = () => ({
     jiraWorkItemComments: { edges: [{ node: { author: { id: 'ari:cloud:identity::user/lee', name: 'Lee' } } }] },
   });
   const panel = await asNoc('getPanel', {}, { issue: { key: 'INC-204', id: '20000' } });
   assert.deepEqual(panel.people.people.map((p) => `${p.name}:${p.role}`), ['Dana:assignee', 'Lee:commenter']);
-  assert.match(twgCalls.find((c) => c.operationName === 'RingdownIncidentPeople').variables.id, /issue\/20000$/);
+  assert.match(twgCalls.find((c) => c.operationName === 'ringdown_incidentPeople').variables.id, /issue\/20000$/);
 });
 
 test('NOC board: live outages sorted by soonest duty, hidden incidents never listed, demo history included', async () => {
