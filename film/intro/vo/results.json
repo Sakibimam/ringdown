@@ -1,0 +1,68 @@
+{
+ "i01": {
+  "text": "A phone network fails at night, and nine one one calls stop going through.",
+  "tts": null,
+  "heard": "A phone network fails at night and 911 calls stop going through.",
+  "speed": 0.88,
+  "tries": 2,
+  "stretch": 1,
+  "wps": 2.28,
+  "dur": 6.14,
+  "profile": "191e251b"
+ },
+ "i02": {
+  "text": "The law gives the shift lead thirty minutes to warn every nine one one center. Today that rests on a ticket and a spreadsheet.",
+  "tts": null,
+  "heard": "The law gives the shift lead 30 minutes to warn every 911 center. Today that rests on a ticket and a spreadsheet.",
+  "speed": 0.9,
+  "tries": 3,
+  "stretch": 1,
+  "wps": 2.359,
+  "dur": 10.174,
+  "profile": "191e251b"
+ },
+ "i04": {
+  "text": "Ringdown starts the clock on the ticket, gives every center its own deadline, and drafts each notice.",
+  "tts": null,
+  "heard": "Ring down starts the clock on the ticket, gives every center its own deadline and drafts each notice.",
+  "speed": 1,
+  "tries": 1,
+  "stretch": 1,
+  "wps": 2.283,
+  "dur": 7.447,
+  "profile": "191e251b"
+ },
+ "i03": {
+  "text": "Nothing on the ticket starts a clock. In 2023, eight centers were missed, and one carrier paid $950,000.",
+  "tts": "Nothing on the ticket starts a clock. In twenty twenty three, eight centers were missed, and one carrier paid nine hundred fifty thousand dollars.",
+  "heard": "Nothing on the ticket starts a clock. In 2023, eight centers were missed and one carrier paid $950,000.",
+  "speed": 1,
+  "tries": 1,
+  "stretch": 1,
+  "wps": 1.666,
+  "dur": 10.801,
+  "profile": "191e251b"
+ },
+ "i05": {
+  "text": "Every center gets a deadline, a drafted notice, and a receipt.",
+  "tts": null,
+  "heard": "Every centre gets a deadline, a drafted notice and a receipt.",
+  "speed": 0.94,
+  "tries": 2,
+  "stretch": 1,
+  "wps": 2.277,
+  "dur": 4.83,
+  "profile": "191e251b"
+ },
+ "i06": {
+  "text": "Here it is, running live in Jira.",
+  "tts": null,
+  "heard": "Here it is running live in Jira.",
+  "speed": 0.73,
+  "tries": 3,
+  "stretch": 1,
+  "wps": 2.188,
+  "dur": 3.199,
+  "profile": "191e251b"
+ }
+}

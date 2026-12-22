@@ -1,0 +1,50 @@
+{
+ "voice": "riya",
+ "maxWps": 2.4,
+ "gap": 0.3,
+ "terms": [
+  [
+   "nine one one",
+   "\\b(9[\\s-]*1[\\s-]*1|nine[\\s-]*one[\\s-]*one)\\b"
+  ],
+  [
+   "Ringdown",
+   "\\bring[\\s-]*down\\b"
+  ],
+  [
+   "Jira",
+   "\\b(jira|jeera|gira|jera)\\b"
+  ],
+  [
+   "center",
+   "\\bcent(er|re)(s?)\\b"
+  ]
+ ],
+ "lines": [
+  {
+   "id": "i01",
+   "text": "A phone network fails at night, and nine one one calls stop going through."
+  },
+  {
+   "id": "i02",
+   "text": "The law gives the shift lead thirty minutes to warn every nine one one center. Today that rests on a ticket and a spreadsheet."
+  },
+  {
+   "id": "i03",
+   "text": "Nothing on the ticket starts a clock. In 2023, eight centers were missed, and one carrier paid $950,000.",
+   "tts": "Nothing on the ticket starts a clock. In twenty twenty three, eight centers were missed, and one carrier paid nine hundred fifty thousand dollars."
+  },
+  {
+   "id": "i04",
+   "text": "Ringdown starts the clock on the ticket, gives every center its own deadline, and drafts each notice."
+  },
+  {
+   "id": "i05",
+   "text": "Every center gets a deadline, a drafted notice, and a receipt."
+  },
+  {
+   "id": "i06",
+   "text": "Here it is, running live in Jira."
+  }
+ ]
+}
