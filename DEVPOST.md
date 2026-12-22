@@ -15,7 +15,7 @@ Ringdown turns a telecom outage ticket into the FCC Part 4 duty clock: PSAP noti
 Apps for Specialized Industries (telecom, public safety)
 
 ## Bonus targets
-Teamwork Graph (connector in, Teamwork Graph reads), Best Agents (Rovo agent and actions), MCP (rovo:mcp), Marketplace (single-product Jira app, free listing)
+Teamwork Graph (connector in, Teamwork Graph reads), Best Agents (Rovo agent and actions), MCP (rovo:mcp)
 
 ## Inspiration
 About 400 calls to 911 failed on AT&T's network on August 22, 2023, and eight 911 centres were never told in time: AT&T notified 307 of 315 on schedule. The FCC consent decree (DA 24-842, adopted August 26, 2024) turned the eight it missed into a $950,000 civil penalty. The FCC gives a provider 30 minutes from discovery to tell each affected 911 centre, and the outage lives in the ticketing tool while the user-minute math and the PSAP contacts live in spreadsheets. We built the clock where the outage is found.
