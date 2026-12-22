@@ -406,6 +406,7 @@ export function createService({ kv, now = () => new Date(), idGen, receiptTags =
       const ctx = await context();
       const at = now();
       const posted = [];
+      const failed = [];
       for (const outage of (await rows('outage:')).filter((o) => !o.isDemo)) {
         const v = await view(outage, ctx);
         const fresh = [];
@@ -418,14 +419,19 @@ export function createService({ kv, now = () => new Date(), idGen, receiptTags =
         if (!fresh.length) continue;
         const lines = fresh.map(({ o, tier }) => {
           const when = tier === 'overdue' ? `is overdue by ${-o.minutesLeft} min` : `due in ${o.minutesLeft} min`;
-          return `${obligationLabel(o)} ${when} (${o.clause})${o.provisional ? ` [provisional: ${o.provisionalReason}]` : ''}`;
+          return `${obligationLabel(o)} ${when} (${o.clause.replace(/^(47 CFR 4\.9\([a-z]\)).*/, '$1')})${o.provisional ? ` [provisional: ${o.provisionalReason}]` : ''}`;
         });
-        await notify(outage.issueKey, [...lines, 'Ringdown clock. Log the notice in the Ringdown panel to stop these alerts.']);
+        try {
+          await notify(outage.issueKey, [...lines, 'Ringdown clock. Log the notice in the Ringdown panel to stop these alerts.']);
+        } catch (e) {
+          failed.push({ issueKey: outage.issueKey, error: e.message });
+          continue;
+        }
         for (const f of fresh) await kv.set(f.marker, { at: at.toISOString() });
         await appendReceipt({ action: 'clock-alert', issueKey: outage.issueKey, by: 'ringdown-clock', dutyIds: fresh.map((f) => f.o.id), detail: lines.join(' | ') });
         posted.push({ issueKey: outage.issueKey, duties: fresh.map((f) => f.o.id) });
       }
-      return { scannedAt: at.toISOString(), posted };
+      return { scannedAt: at.toISOString(), posted, failed };
     },
 
     // --- Teamwork Graph connector -------------------------------------------

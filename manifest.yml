@@ -1,0 +1,233 @@
+# Ringdown: FCC Part 4 outage clocks and PSAP notification receipts for Jira / JSM
+# (Codegeist 2026, Apps for Specialized Industries).
+# Single-product Jira app. No external egress (Runs on Atlassian eligible), no licensing block.
+modules:
+  jira:issuePanel:
+    - key: ringdown-panel
+      title: Ringdown
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      resource: panel
+      render: native
+      resolver:
+        function: resolverFn
+
+  jira:globalPage:
+    - key: ringdown-noc
+      title: Ringdown NOC
+      resource: noc
+      render: native
+      resolver:
+        function: resolverFn
+
+  scheduledTrigger:
+    - key: ringdown-clock
+      function: clockFn
+      interval: fiveMinute   # at most one fiveMinute trigger per app; idempotent per duty and tier
+
+  rovo:agent:
+    - key: ringdown-agent
+      name: Ringdown
+      description: Works out FCC Part 4 duties for an outage, drafts PSAP notices, logs notifications for human confirmation
+      prompt: resource:agent-resource;prompts/agent-prompt.txt
+      conversationStarters:
+        - Is this outage reportable and what is due when?
+        - Draft the PSAP notice for this incident
+        - What is overdue across my outages?
+      actions:
+        - assess-outage
+        - draft-psap-notice
+        - log-notification
+        - list-due-obligations
+
+  rovo:mcp:
+    - key: ringdown-mcp
+      name: Ringdown MCP
+      tools:
+        - assess-outage
+        - list-due-obligations
+
+  action:
+    - key: assess-outage
+      name: Assess outage duties
+      function: assessFn
+      actionVerb: GET
+      description: >
+        Returns the FCC Part 4 duties for a declared Jira incident: each notice or report with its
+        due time, status, provisional flag and the quoted clause of 47 CFR 4.9, plus the live
+        user-minute meter. Deterministic and read-only.
+      inputs:
+        issueKey:
+          title: Incident key
+          type: string
+          required: true
+          description: "Jira key of the incident the outage is declared on, for example INC-204"
+
+    - key: draft-psap-notice
+      name: Draft PSAP notice
+      function: draftFn
+      actionVerb: GET
+      description: >
+        Drafts the notice a person phones and emails to a 911 or 988 special facility, filling every
+        47 CFR 4.9(h)(2) material-information field from the outage record. Fields the record does
+        not hold are marked MISSING. Sends nothing.
+      inputs:
+        issueKey:
+          title: Incident key
+          type: string
+          required: true
+          description: "Jira key of the incident, for example INC-204"
+        psap:
+          title: PSAP
+          type: string
+          required: true
+          description: "PSAP id or part of its name, for example harlan-911 or Harlan Ridge County"
+        messageType:
+          title: Message type
+          type: string
+          required: false
+          description: "initial, update or final. Omit to let Ringdown choose from the notices already logged"
+
+    - key: log-notification
+      name: Log a notification
+      function: logFn
+      actionVerb: CREATE
+      description: >
+        Records a notice a person already made (PSAP phone and email, or an FCC NORS filing) as a
+        receipt. Sends nothing. Call without confirmedByPerson to get the question, then with
+        confirmedByPerson=true once the person confirms.
+      inputs:
+        issueKey:
+          title: Incident key
+          type: string
+          required: true
+          description: "Jira key of the incident, for example INC-204"
+        obligationId:
+          title: Duty id
+          type: string
+          required: true
+          description: "Duty id from assess-outage, for example PSAP_NOTICE:harlan-911 or FCC_NOTIFICATION"
+        channel:
+          title: Channel
+          type: string
+          required: true
+          description: "phone+email, phone, email or agreed-alternative for a PSAP; NORS for an FCC filing"
+        confirmedByPerson:
+          title: Confirmed by the person
+          type: boolean
+          required: false
+          description: "true only after the person confirmed they already made this notice themselves"
+        madeAt:
+          title: Time the notice was made
+          type: string
+          required: false
+          description: "ISO time or relative such as -10m. Omit for now"
+        reference:
+          title: Reference
+          type: string
+          required: false
+          description: "Call reference or NORS id"
+
+    - key: list-due-obligations
+      name: List due obligations
+      function: dueFn
+      actionVerb: GET
+      description: >
+        Lists open FCC and PSAP duties across the outages the user can see, overdue first, each with
+        its due time and 47 CFR 4.9 clause. Read-only.
+      inputs:
+        withinMinutes:
+          title: Within minutes
+          type: integer
+          required: false
+          description: "Only duties due within this many minutes (overdue always included). Default 120"
+
+  graph:connector:
+    - key: ringdown-directory
+      name: Ringdown PSAP Directory
+      capabilities:
+        replicatesPermissions: false   # directory data is visible workspace-wide; outage records never leave Forge KVS
+        syncFidelity: upsert
+        supportsIncrementalSync: false
+      icons:
+        light: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+        dark: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      objectTypes:
+        - atlassian:document
+      datasource:
+        formConfiguration:
+          instructions:
+            - Nothing to configure. Ringdown writes the PSAP directory and service areas held in the app to Teamwork Graph.
+          form:
+            - key: connectionDetails
+              type: header
+              title: Connection details
+              description: Ringdown reads no external system. Confirm to publish the directory.
+              properties:
+                - key: label
+                  label: Label for this connection
+                  type: string
+                  isRequired: false
+          validateConnection:
+            function: validateConnectionFn
+        onConnectionChange:
+          function: onConnectionChangeFn
+
+  function:
+    - key: resolverFn
+      handler: index.resolver
+    - key: clockFn
+      handler: index.clock
+    - key: assessFn
+      handler: index.assessOutageAction
+    - key: draftFn
+      handler: index.draftPsapNotice
+    - key: logFn
+      handler: index.logNotificationAction
+    - key: dueFn
+      handler: index.listDueObligations
+    - key: validateConnectionFn
+      handler: index.validateConnection
+    - key: onConnectionChangeFn
+      handler: index.onConnectionChange
+
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: noc
+    path: src/frontend/noc.jsx
+  - key: agent-resource
+    path: resource/agent
+
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    # Teamwork Graph connector ingest (PSAP directory and service areas)
+    - write:object:jira
+    - read:object:jira
+    - delete:object:jira
+    # Teamwork Graph reads (Preview, per object type; an admin grants them,
+    # a missing scope answers 200 with rows omitted, so every read has an UNKNOWN path)
+    - 'read:graph:issue:jira'
+    - 'read:graph:issue-comment:jira'
+    - 'read:graph:project:jira'
+    - 'read:graph:user:atlassian'
+    - 'read:graph:team:atlassian'
+    - 'read:graph:document:external'
+
+app:
+  # PLACEHOLDER app id: replaced by `forge register` in the owner's developer console.
+  id: "ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000"
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  # app.rovo (tag rdown, description, keywords) is documented as required for rovo:mcp from 5 Jan 2027, but
+  # the released manifest schema (@forge/manifest 13.11.0, Forge CLI 16.1.0 and 16.2.0) rejects an `app.rovo`
+  # property ("should NOT have additional property"), so it is left out until the schema accepts it:
+  #   rovo:
+  #     tag: rdown                # <= 8 chars
+  #     description: FCC Part 4 outage clocks, PSAP notice drafts and hash-chained receipts for NOCs   # <= 100 chars
+  #     keywords: [fcc, 911, psap, outage]                                                            # <= 50 chars combined
