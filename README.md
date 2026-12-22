@@ -6,6 +6,30 @@ Ringdown is a Forge app for Jira and Jira Service Management that turns an outag
 
 About 400 calls to 911 failed on AT&T's network on August 22, 2023, and eight 911 centres were never told in time (FCC consent decree DA 24-842, August 26, 2024). AT&T had notified 307 of 315 centres on schedule. The eight it missed are the enforcement action. Ringdown exists so the eight are never a surprise: the countdown for each centre is on the incident, in red the moment it is late, with the clause it comes from.
 
+## Architecture
+
+![Ringdown architecture](docs/architecture.png)
+
+The declared outage, the 911 center directory and the saved regulation text feed one rules engine. It produces a clock per duty and a draft per center. A person makes the call. A Teamwork Graph membership check decides who may log it, and the log becomes a hash-chained receipt.
+
+```mermaid
+flowchart LR
+  O[Outage declared on a Jira issue] --> E[FCC Part 4 engine]
+  D[(911 center directory)] --> E
+  Q[eCFR 47 CFR 4.9 snapshot] --> E
+  E --> K[Duty clocks and user-minute meter] --> N[Notice draft, gaps marked MISSING]
+  N --> P{Person calls and logs} --> R[(SHA-256 receipt chain)]
+  S[Five-minute trigger] --> J[Jira comment and label]
+  K --> S
+  D -->|connector| G[Teamwork Graph]
+  G -->|team membership check| P
+  AI[Rovo agent and MCP clients] -->|assess, list due| E
+```
+
+### Why Atlassian MCP matters during an outage
+
+During an outage, a network operations team may already be working in an AI client outside Jira. Ringdown's MCP server gives that client two read-only tools: **list-due-obligations** returns every open legal duty with its deadline, and **assess-outage** explains one incident with the clauses quoted. In the live test, an MCP client signed in through Atlassian and received the due list from the same engine that draws the clocks in Jira. Calls use the caller's own Jira permissions. Logging a notice is kept out of MCP, so a person records it.
+
 ## What a NOC lead sees
 
 - **Declare outage** on any Jira work item: affected service areas, start time, discovery time, complete loss, and three yes / no / unknown facts (911 facility, 988 facility, special offices). Times accept `now`, `-25m`, `09:12` or a full date, read in the viewer's time zone.

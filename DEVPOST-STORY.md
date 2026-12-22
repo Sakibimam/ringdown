@@ -32,6 +32,16 @@ A rule engine in plain JavaScript does it, with no AI model involved. The same f
 - **Atlassian MCP:** lets an outside AI client list the duties that are due.
 - **Jira REST API:** reads the incident, then adds comments and labels.
 
+## Architecture
+
+![Ringdown architecture](https://raw.githubusercontent.com/Sakibimam/ringdown/master/docs/architecture.png)
+
+The declared outage, the 911 center directory and the saved regulation text feed one rules engine. It produces a clock per duty and a draft per center. A person makes the call. A Teamwork Graph membership check decides who may log it, and the log becomes a hash-chained receipt.
+
+## Why Atlassian MCP matters during an outage
+
+During an outage, a network operations team may already be working in an AI client outside Jira. Ringdown's MCP server gives that client two read-only tools: **list-due-obligations** returns every open legal duty with its deadline, and **assess-outage** explains one incident with the clauses quoted. In the live test, an MCP client signed in through Atlassian and received the due list from the same engine that draws the clocks in Jira. Calls use the caller's own Jira permissions. Logging a notice is kept out of MCP, so a person records it.
+
 ## What has been tested
 
 66 automated tests check both sides of the key limits, such as 29 and 30 minutes, or 899,999 and 900,000 user-minutes. On a live Jira site, a person outside the linked team was refused, and an MCP client received the list of due duties.
