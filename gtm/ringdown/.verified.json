@@ -1,0 +1,162 @@
+{
+ "afc7f68498374f20": {
+  "ok": true,
+  "why": "quote found",
+  "url": "https://docs.fcc.gov/public/attachments/DA-26-1033A1.pdf",
+  "file": "DEMAND.md",
+  "line": 6,
+  "at": "2026-12-22"
+ },
+ "79075a2d0b81757f": {
+  "ok": true,
+  "why": "quote found",
+  "url": "https://www.ecfr.gov/current/title-47/section-4.9",
+  "file": "DEMAND.md",
+  "line": 13,
+  "at": "2026-12-22"
+ },
+ "8302053368c7085f": {
+  "ok": true,
+  "why": "quote found",
+  "url": "https://x.com/th3_m0l3/status/2134952032410984562",
+  "file": "DEMAND.md",
+  "line": 20,
+  "at": "2026-12-22"
+ },
+ "b7936c4b8d9db03e": {
+  "ok": true,
+  "why": "quote found",
+  "url": "https://x.com/SpartanXAI/status/2134710630888141208",
+  "file": "DEMAND.md",
+  "line": 27,
+  "at": "2026-12-22"
+ },
+ "0329834da5d47e40": {
+  "ok": true,
+  "why": "quote found",
+  "url": "https://x.com/fuzzypeanutz/status/2135151803054326058",
+  "file": "DEMAND.md",
+  "line": 34,
+  "at": "2026-12-22"
+ },
+ "3cc9f43e8edb317b": {
+  "ok": true,
+  "why": "quote found",
+  "url": "https://news.ycombinator.com/item?id=49428662",
+  "file": "DEMAND.md",
+  "line": 41,
+  "at": "2026-12-22"
+ },
+ "ef8b61a6e2fc161c": {
+  "ok": true,
+  "why": "quote found",
+  "url": "https://news.ycombinator.com/item?id=49428644",
+  "file": "DEMAND.md",
+  "line": 48,
+  "at": "2026-12-22"
+ },
+ "6c9375422506735d": {
+  "ok": true,
+  "why": "quote found",
+  "url": "https://natewin.org/fcc-outage-notification-nors-workflows/",
+  "file": "DEMAND.md",
+  "line": 55,
+  "at": "2026-12-22"
+ },
+ "5050e46e3ecc5821": {
+  "ok": true,
+  "why": "quote found",
+  "url": "https://www.apcointl.org/psc/fcc-reminds-communications-providers-that-they-must-comply-with-9-1-1-outage-notification-obligations/",
+  "file": "DEMAND.md",
+  "line": 62,
+  "at": "2026-12-22"
+ },
+ "eb98d84716a90363": {
+  "ok": true,
+  "why": "quote found",
+  "url": "https://btw.media/en/fcc-part-4-user-minutes-the-clock-the-carrier-starts",
+  "file": "DEMAND.md",
+  "line": 69,
+  "at": "2026-12-22"
+ },
+ "0b99115d7a3c24f2": {
+  "ok": true,
+  "why": "reachable",
+  "url": "https://developer.atlassian.com/platform/teamwork-graph/curated-queries/",
+  "file": "EDGE.md",
+  "line": 8,
+  "at": "2026-12-22"
+ },
+ "23ceada06d33dec4": {
+  "ok": true,
+  "why": "reachable",
+  "url": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/",
+  "file": "EDGE.md",
+  "line": 15,
+  "at": "2026-12-22"
+ },
+ "986bdd3eadbf1b01": {
+  "ok": true,
+  "why": "reachable",
+  "url": "https://developer.atlassian.com/platform/teamwork-graph/connector-reference/object-types-connectors/document/",
+  "file": "EDGE.md",
+  "line": 22,
+  "at": "2026-12-22"
+ },
+ "b2132f711510227a": {
+  "ok": true,
+  "why": "reachable",
+  "url": "https://registry.npmjs.org/@forge/teamwork-graph",
+  "file": "EDGE.md",
+  "line": 29,
+  "at": "2026-12-22"
+ },
+ "2e6f73a93c9a245d": {
+  "ok": true,
+  "why": "reachable",
+  "url": "https://registry.npmjs.org/@forge/api",
+  "file": "EDGE.md",
+  "line": 36,
+  "at": "2026-12-22"
+ },
+ "887227f3002563b5": {
+  "ok": true,
+  "why": "reachable",
+  "url": "https://docs.fcc.gov/public/attachments/DA-26-1033A1.pdf",
+  "file": "EDGE.md",
+  "line": 43,
+  "at": "2026-12-22"
+ },
+ "22006e950b488dc4": {
+  "ok": true,
+  "why": "reachable",
+  "url": "https://arxiv.org/abs/2602.22244",
+  "file": "EDGE.md",
+  "line": 50,
+  "at": "2026-12-22"
+ },
+ "561d260699a3f4ee": {
+  "ok": true,
+  "why": "reachable",
+  "url": "https://arxiv.org/abs/2612.20492",
+  "file": "EDGE.md",
+  "line": 57,
+  "at": "2026-12-22"
+ },
+ "28cef1d674e5463c": {
+  "ok": true,
+  "why": "reachable",
+  "url": "https://www.ntca.org/about-us",
+  "file": "USERS.md",
+  "line": 17,
+  "at": "2026-12-22"
+ },
+ "79e840fb53e113c4": {
+  "ok": true,
+  "why": "reachable",
+  "url": "https://x.com/th3_m0l3/status/2134952032410984562",
+  "file": "USERS.md",
+  "line": 23,
+  "at": "2026-12-22"
+ }
+}
