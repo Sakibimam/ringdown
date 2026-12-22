@@ -4,7 +4,7 @@
 
 Ringdown is a Forge app for Jira and Jira Service Management that turns an outage ticket into the FCC Part 4 duty clock. A NOC lead declares the outage on the incident, and from that moment every deadline runs from discovery: the 30-minute notice to each affected 911 or 988 centre, the FCC notification, the follow-up two hours after the first call, the initial and final reports. A live meter counts user-minutes toward the 900,000 threshold and names the minute it will be crossed. Every notice a person makes becomes a hash-chained receipt.
 
-In the FCC's August 2023 consent decree with AT&T (DA 24-842), roughly 400 calls to 911 failed and eight 911 centres were not told in time. AT&T had notified 307 of 315 centres on schedule. The eight it missed are the enforcement action. Ringdown exists so the eight are never a surprise: the countdown for each centre is on the incident, in red the moment it is late, with the clause it comes from.
+About 400 calls to 911 failed on AT&T's network on August 22, 2023, and eight 911 centres were never told in time (FCC consent decree DA 24-842, August 26, 2024). AT&T had notified 307 of 315 centres on schedule. The eight it missed are the enforcement action. Ringdown exists so the eight are never a surprise: the countdown for each centre is on the incident, in red the moment it is late, with the clause it comes from.
 
 ## What a NOC lead sees
 

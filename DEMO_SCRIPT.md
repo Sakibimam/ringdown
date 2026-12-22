@@ -1,4 +1,4 @@
-# Ringdown: 150 second demo script
+# Ringdown: demo script
 
 One take, human voice. Screen: Jira with the Ringdown NOC and the INC-1 panel. Times are on screen as clock times.
 

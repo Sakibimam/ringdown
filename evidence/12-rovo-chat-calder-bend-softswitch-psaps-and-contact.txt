@@ -1,0 +1,7 @@
+Rovo chat, site one-atlas-d4p4w.atlassian.net, 2026-12-22 08:53Z, signed in as the site admin.
+Question: Search the Ringdown PSAP Directory: which 911 PSAPs does the Calder Bend VoIP softswitch A service area serve, and who is the designated contact for each?
+Answer (Rovo, from the Ringdown PSAP Directory connector objects, 6 steps):
+  Calder Bend 911 Emergency Communications  Lena Brandt   937-555-0161
+  Calder Bend Fire and Rescue Dispatch      Tomas Reyes    937-555-0162
+  Source: Calder Bend VoIP softswitch A, Ringdown Directory. Calder Bend 988 Crisis Center excluded (serves 988, not 911).
+Rovo search of the same connector: /jira/rovo-search?text=Calder+Bend+VoIP+softswitch+A&product=forge-connector-haN1MyNKmyDovgd6pckz3infDuHTjNO3-ringdown-directory returns 13 documents (screenshot 11).

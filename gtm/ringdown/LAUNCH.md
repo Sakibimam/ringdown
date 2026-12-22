@@ -14,7 +14,7 @@
 | Day | Ship | Reach | Number we watch |
 |---|---|---|---|
 | 1 | Install link and demo script live, README with the evidence screenshots | Devpost and the repo | Installs from the link |
-| 2 | Post the 150 second demo and the receipt chain clip | X, Atlassian Community | Demo NOC loads |
+| 2 | Post the demo film and the receipt chain clip | X, Atlassian Community | Demo NOC loads |
 | 3 | Short note on why the PSAP clock starts at discovery | Trade blogs and LinkedIn | Replies from NOC leads |
 | 4 | Directory CSV import walkthrough for PSAP contacts | NTCA and APCO contacts | Directories imported |
 | 5 | Drill kit: five incidents to declare and log | Providers that replied | Drills completed |

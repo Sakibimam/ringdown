@@ -1,9 +1,9 @@
 # Ringdown: Devpost submission
 
-Paste-ready fields. Placeholders in {{double braces}} are filled after registration and deploy.
+Paste-ready fields.
 
 ## Project name
-Ringdown
+Ringdown: FCC 911 outage clocks for Jira
 
 ## Tagline (one line)
 Thirty minutes to tell 911. Ringdown starts the clock when you find the outage.
@@ -18,7 +18,7 @@ Apps for Specialized Industries (telecom, public safety)
 Teamwork Graph (connector in, Teamwork Graph reads), Best Agents (Rovo agent and actions), MCP (rovo:mcp), Marketplace (single-product Jira app, free listing)
 
 ## Inspiration
-In August 2023 about 400 calls to 911 failed on AT&T's network, and AT&T notified 307 of 315 affected 911 centres on time. The eight it missed became an FCC consent decree (DA 24-842). The FCC gives a provider 30 minutes from discovery to tell each affected 911 centre, and the outage lives in the ticketing tool while the user-minute math and the PSAP contacts live in spreadsheets. We built the clock where the outage is found.
+About 400 calls to 911 failed on AT&T's network on August 22, 2023, and eight 911 centres were never told in time: AT&T notified 307 of 315 on schedule. The FCC consent decree (DA 24-842, adopted August 26, 2024) turned the eight it missed into a $950,000 civil penalty. The FCC gives a provider 30 minutes from discovery to tell each affected 911 centre, and the outage lives in the ticketing tool while the user-minute math and the PSAP contacts live in spreadsheets. We built the clock where the outage is found.
 
 ## What it does
 A NOC lead declares an outage on a Jira incident: affected service areas, start time, discovery time, complete loss, and whether a 911 facility, a 988 facility or special offices are affected (yes, no or unknown). From discovery:
@@ -37,7 +37,7 @@ The Ringdown NOC page ranks live outages by soonest duty, holds the PSAP and ser
 ## How we built it
 Forge UI Kit (issue panel and global page), Forge storage with create-if-absent claims, a five-minute scheduled trigger, a Rovo agent with four actions, rovo:mcp, and a Teamwork Graph connector. The duty engine is a pure module: the same record, directory and clock always give the same answer, and every obligation quotes clause text copied from the eCFR snapshot dated 2026-12-17 saved in the repo. A test fails if any quoted text stops matching that file. Boundaries are tested in pairs (29 against 30 minutes, 899,999 against 900,000 user-minutes, VoIP against cable, unknown against no), and each pair was proven by breaking the rule and watching the suite go red. The receipt chain was proven the same way: change one receipt, or re-hash it on its own, and verification names the break.
 
-Teamwork Graph runs both ways. The connector writes the PSAP directory and service-area footprints into the graph so Rovo answers "which PSAPs does softswitch A serve and who is the contact". Reads use `atlassianTeamsBySpace`, `atlassianTeamMembers` and `jiraWorkItemComments` as the viewer: the team linked to the incident's project decides who may log a notice.
+Teamwork Graph runs both ways. The Ringdown PSAP Directory connector (`graph:connector`, object type `atlassian:document`) writes 14 objects into the graph on a demo site: 8 PSAP directory entries and 6 service-area footprints, each carrying the designated contact and the PSAPs a service area serves. Rovo search returns them as Ringdown PSAP Directory documents, and Rovo chat answers "which PSAPs does the Calder Bend VoIP softswitch A service area serve, and who is the designated contact for each" from those objects. Three reads run as the viewer: `atlassianTeamsBySpace` finds the team linked to the incident's project, `atlassianTeamMembers` lists its members, and `jiraWorkItemComments` reads who has already commented on the incident. The linked team decides who may log a notice, and a person outside it is refused with the team named.
 
 There is no external egress, so Ringdown is eligible for Runs on Atlassian.
 
@@ -77,4 +77,4 @@ https://github.com/kamalbuilds/ringdown
 9. On the incident, **Verify receipt chain** and **Export evidence**.
 
 ## Video
-{{VIDEO_URL}} (150 seconds, script in DEMO_SCRIPT.md)
+Demo film, 2 minutes 19 seconds, in the Devpost video field. Script in DEMO_SCRIPT.md.

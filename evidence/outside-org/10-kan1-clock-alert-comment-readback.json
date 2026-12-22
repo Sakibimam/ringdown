@@ -1,0 +1,15 @@
+{
+ "issue": "KAN-1",
+ "site": "sakibsworkspace-35305630.atlassian.net",
+ "summary": "Harlan Ridge VoIP softswitch A down, 911 calls failing",
+ "labels": [
+  "ringdown-due"
+ ],
+ "comments": [
+  {
+   "author": "Ringdown",
+   "created": "2026-12-22T20:12:52.936+1100",
+   "text": "PSAP notice for Harlan Ridge Crisis Line 988 Center is overdue by 17 min (47 CFR 4.9(i)) [provisional: whether a 988 special facility is affected is not yet known]PSAP notice for Harlan Ridge EMS Communications is overdue by 17 min (47 CFR 4.9(h)) [provisional: whether a 911 special facility is affected is not yet known]PSAP notice for Harlan Ridge Sheriff Dispatch (secondary PSAP) is overdue by 17 min (47 CFR 4.9(h)) [provisional: whether a 911 special facility is affected is not yet known]Ringdown clock. Log the notice in the Ringdown panel to stop these alerts."
+  }
+ ]
+}
