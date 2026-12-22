@@ -344,7 +344,7 @@ const exposureView = (e) => ({
 });
 const dutyView = (o, tz) => ({
   id: o.id, duty: obligationLabel(o), dueAt: o.dueAt, dueLocal: formatZoned(o.dueAt, tz), exposureUsd: o.exposureUsd ?? null, minutesLeft: o.minutesLeft, status: o.status, provisional: o.provisional,
-  provisionalReason: o.provisionalReason, clause: o.clause, clauseText: o.clauseText, doneAt: o.doneAt, doneLocal: o.doneAt ? formatZoned(o.doneAt, tz) : null, lateMinutes: o.lateMinutes,
+  provisionalReason: o.provisionalReason, clause: o.clause, clauseText: o.clauseText, doneAt: o.doneAt, doneLocal: o.doneAt ? formatZoned(o.doneAt, tz) : null, lateMinutes: o.doneAt ? o.lateMinutes : undefined,
 });
 
 export async function assessOutageAction(args = {}, context) {

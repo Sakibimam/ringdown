@@ -155,6 +155,7 @@ test('Rovo actions: assess, draft, log asks for confirmation first, list-due', a
   assert.ok(due.count >= 3);
   assert.ok(due.items.every((i) => i.issueKey === 'INC-204' && i.status !== 'done'));
   assert.ok(!due.items.some((i) => i.id === 'PSAP_NOTICE:harlan-911'));
+  assert.ok(due.items.every((i) => !('lateMinutes' in i) || i.lateMinutes === undefined), 'an open duty has no lateMinutes, only a logged one does');
   site.hidden.add('INC-204');
   assert.equal((await index.listDueObligations({ withinMinutes: 600 }, ctx)).count, 0);
 });
