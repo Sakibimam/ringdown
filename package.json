@@ -1,0 +1,18 @@
+{
+  "dependencies": {
+    "@forge/api": "^8.0.0",
+    "@forge/kvs": "^1.0.0",
+    "@forge/react": "^11.0.0",
+    "@forge/resolver": "^1.0.0",
+    "@forge/bridge": "^4.0.0",
+    "@forge/teamwork-graph": "5.5.0"
+  },
+  "description": "Ringdown: FCC Part 4 outage clocks, PSAP notification receipts and a Teamwork Graph PSAP directory for Jira/JSM (Codegeist 2026)",
+  "name": "ringdown",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "test": "node --test --experimental-test-module-mocks test/*.test.js"
+  }
+}
