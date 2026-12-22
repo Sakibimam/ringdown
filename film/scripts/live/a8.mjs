@@ -1,0 +1,23 @@
+
+import { call, sleep, ev, has, waitText, shot } from './lib.mjs';
+const out = '/tmp/rd/cap-a8';
+const HIDE = "(()=>{const s=document.createElement('style');s.textContent='[data-testid*=skip-links]{display:none!important}';document.head.appendChild(s)})()";
+await call('front');
+await call('nav', { url: "https://sakibsworkspace-35305630.atlassian.net/jira/apps/0489ba53-3a06-450d-8650-bc5ba42a6743/4725f4bf-00aa-46c4-9702-dcdbe452bf17", wait: 6000 });
+await waitText('base forfeiture exposure across live outages', 40000);
+await ev(HIDE);
+await call('recstart', { dir: out });
+await sleep(1200);
+await call('clicktext', { text: 'Receipts', sel: '[role=tab]' });
+await sleep(1500);
+await call('clicktext', { text: 'Load receipts', sel: 'button' });
+await sleep(3500);
+await shot('a8-loaded');
+await call('mark', { name: 'loaded' });
+await call('clicktext', { text: 'Verify chain', sel: 'button' });
+await sleep(4000);
+await call('mark', { name: 'verified' });
+await shot('a8-verified');
+console.log((await ev('document.body.innerText')).replace(/\n+/g, ' | ').slice(1000, 2800));
+await sleep(2500);
+console.log(await call('recstop'));

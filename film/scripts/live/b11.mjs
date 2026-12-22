@@ -1,0 +1,22 @@
+import { call, sleep, ev, has, waitText, shot } from './lib.mjs';
+const out = '/tmp/rd/cap-b11';
+await call('front');
+await call('nav', { url: 'https://one-atlas-d4p4w.atlassian.net/jira/rovo-search?filter=&groupBy=none&text=Calder%20Bend&product=forge-connector-haN1MyNKmyDovgd6pckz3infDuHTjNO3-ringdown-directory', wait: 6000 });
+await waitText('Ringdown PSAP Directory', 40000);
+await ev("(()=>{const s=document.createElement('style');s.textContent='[data-testid*=skip-links]{display:none!important}';document.head.appendChild(s)})()");
+try { await call('clicktext', { text: 'Close', sel: '[aria-label=Close]' }); } catch {}
+await sleep(1000);
+await call('recstart', { dir: out });
+await sleep(4500);
+await call('clicktext', { text: 'Ask Rovo', sel: 'button' });
+await sleep(3000);
+await call('clicktext', { text: 'Ask, @mention', sel: '*' });
+await call('type', { text: 'Search the Ringdown PSAP Directory: which 911 PSAPs does the Calder Bend VoIP softswitch A service area serve, and who is the designated contact for each?', ms: 28 });
+await sleep(700);
+await call('key', { k: 'Enter' });
+await call('mark', { name: 'asked' });
+await sleep(35000);
+await shot('b11-answer');
+console.log((await ev('document.body.innerText')).replace(/\n+/g, ' | ').slice(-1800));
+await sleep(2500);
+console.log(await call('recstop'));

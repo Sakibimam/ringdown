@@ -1,0 +1,30 @@
+import { call, sleep, ev, has, waitText, shot } from './lib.mjs';
+const out = '/tmp/rd/cap-b10';
+await call('front');
+await call('nav', { url: "https://one-atlas-d4p4w.atlassian.net/jira/apps/0489ba53-3a06-450d-8650-bc5ba42a6743/4725f4bf-00aa-46c4-9702-dcdbe452bf17", wait: 6000 });
+await waitText('base forfeiture exposure across live outages', 40000);
+// close rovo panel if open
+try { await call('clicktext', { text: 'Close', sel: '[aria-label=Close]' }); } catch {}
+await sleep(800);
+await call('recstart', { dir: out });
+await sleep(1200);
+await call('clicktext', { text: 'Ask Rovo', sel: 'button' });
+await sleep(2500);
+await call('clicktext', { text: 'Rovo', sel: 'button', dy: 0 });
+await sleep(1200);
+await call('clicktext', { text: 'Search agents', sel: 'input' });
+await call('type', { text: 'Ringdown', ms: 60 });
+await sleep(1500);
+await call('clicktext', { text: 'Ringdown (Jira)', sel: '*' });
+await sleep(2500);
+await shot('b10-agent');
+await call('clicktext', { text: 'Ask, @mention', sel: '*' });
+await call('type', { text: 'What 911 notices are due?', ms: 55 });
+await sleep(600);
+await call('key', { k: 'Enter' });
+await call('mark', { name: 'asked' });
+await sleep(30000);
+await shot('b10-answer');
+console.log((await ev('document.body.innerText')).replace(/\n+/g, ' | ').slice(-2500));
+await sleep(2500);
+console.log(await call('recstop'));

@@ -1,0 +1,113 @@
+{
+ "voice": "riya",
+ "maxWps": 2.4,
+ "gap": 0.3,
+ "terms": [
+  [
+   "nine one one",
+   "\\b(9[\\s-]*1[\\s-]*1|nine[\\s-]*one[\\s-]*one)\\b"
+  ],
+  [
+   "F C C",
+   "\\b(f[\\s.-]*c[\\s.-]*c|fcc)\\b"
+  ],
+  [
+   "M C P",
+   "\\b(m[\\s.-]*c[\\s.-]*p|mcp)\\b"
+  ],
+  [
+   "Ringdown",
+   "\\bring[\\s-]*down\\b"
+  ],
+  [
+   "CenturyLink",
+   "\\bcentury[\\s-]*link\\b"
+  ],
+  [
+   "Rovo",
+   "\\b(rovo|ro[\\s-]?vo|rovio)\\b"
+  ],
+  [
+   "Jira",
+   "\\b(jira|jeera|gira|jera)\\b"
+  ],
+  [
+   "Teamwork Graph",
+   "\\bteam[\\s-]*work[\\s-]*graph\\b"
+  ],
+  [
+   "A T and T",
+   "\\b(a[\\s.]*t[\\s.]*(and|&|n)[\\s.]*t|a?[\\s.]*tnt)\\b"
+  ]
+ ],
+ "lines": [
+  {
+   "id": "l01",
+   "text": "About four hundred calls to nine one one failed. Eight nine one one centers were not told in time."
+  },
+  {
+   "id": "l02",
+   "text": "The F C C rule gives a phone or cable provider thirty minutes to tell each center."
+  },
+  {
+   "id": "l03",
+   "text": "Ringdown is built for the shift lead in that provider's network operations center. This is their clock."
+  },
+  {
+   "id": "l04",
+   "text": "A T and T, nine hundred fifty thousand dollars. Charter, fifteen million. CenturyLink, now Lumen, three million eight hundred thousand."
+  },
+  {
+   "id": "l05",
+   "text": "Late notices to nine one one centers appear in every one of these cases."
+  },
+  {
+   "id": "l06",
+   "text": "Ringdown starts the clock the moment someone declares the outage on the Jira ticket."
+  },
+  {
+   "id": "l07",
+   "text": "It works out every duty: each affected center, the F C C notice, the follow-ups, each with its legal clause and deadline."
+  },
+  {
+   "id": "l08",
+   "text": "For each center it drafts the notice. What it cannot know stays marked missing. Ringdown never invents a field."
+  },
+  {
+   "id": "l09",
+   "text": "Ringdown calls no one and sends nothing. The shift lead makes the call, then logs it: who, when, and how."
+  },
+  {
+   "id": "l10",
+   "text": "Every log becomes a tamper-evident receipt, chained to the last, and the whole chain verifies."
+  },
+  {
+   "id": "l11",
+   "text": "Miss a deadline and the ticket turns red, with ten thousand dollars of base forfeiture exposure for each late center. Ringdown comments on the ticket and labels it."
+  },
+  {
+   "id": "l12",
+   "text": "The operations board ranks every live outage by its next deadline, with exposure totalled."
+  },
+  {
+   "id": "l13",
+   "text": "Ringdown also lives in Rovo. Ask which nine one one notices are due, and the Ringdown agent lists each with its clause."
+  },
+  {
+   "id": "l14",
+   "text": "Teamwork Graph connects the center directory. Ask which centers a phone switch serves, and Rovo answers from those directory objects, with a contact for each."
+  },
+  {
+   "id": "l15",
+   "text": "Any agent that speaks M C P, the open tool standard, can call Ringdown too. List due obligations returns every open duty, with the exposure."
+  },
+  {
+   "id": "l16",
+   "text": "And only members of the team linked to the Jira project can log a notice. Anyone else is refused."
+  },
+  {
+   "id": "l17",
+   "text": "Ringdown. Thirty minutes to tell nine one one. It starts the clock when you find the outage. Runs on Atlassian Forge."
+  }
+ ]
+}

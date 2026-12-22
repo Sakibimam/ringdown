@@ -1,0 +1,189 @@
+{
+ "l01": {
+  "text": "About four hundred calls to nine one one failed. Eight nine one one centers were not told in time.",
+  "tts": null,
+  "heard": "About 400 calls to 911 failed. Eight 911 centers were not told in time.",
+  "speed": 0.87,
+  "tries": 3,
+  "stretch": 1,
+  "wps": 2.325,
+  "dur": 8.172,
+  "profile": "191e251b"
+ },
+ "l05": {
+  "text": "Late notices to nine one one centers appear in every one of these cases.",
+  "tts": null,
+  "heard": "Late notices to 911 centers appear in every one of these cases.",
+  "speed": 0.89,
+  "tries": 3,
+  "stretch": 1,
+  "wps": 2.365,
+  "dur": 5.919,
+  "profile": "191e251b"
+ },
+ "l09": {
+  "text": "Ringdown calls no one and sends nothing. The shift lead makes the call, then logs it: who, when, and how.",
+  "tts": null,
+  "heard": "Ring down calls no one and sends nothing the shift lead makes the call then logs it who when and how.",
+  "speed": 0.84,
+  "tries": 4,
+  "stretch": 1,
+  "wps": 2.257,
+  "dur": 8.863,
+  "profile": "191e251b"
+ },
+ "l13": {
+  "text": "Ringdown also lives in Rovo. Ask which nine one one notices are due, and the Ringdown agent lists each with its clause.",
+  "tts": null,
+  "heard": "Ringdown also lives in Rovo. Ask which 911 notices are due and the ringdown agent lists each with its clause.",
+  "speed": 0.93,
+  "tries": 5,
+  "stretch": 1,
+  "wps": 2.366,
+  "dur": 9.297,
+  "profile": "191e251b"
+ },
+ "l17": {
+  "text": "Ringdown. Thirty minutes to tell nine one one. It starts the clock when you find the outage. Runs on Atlassian Forge.",
+  "tts": null,
+  "heard": "Ring down 30 minutes to tell 911 it starts the clock when you find the outage runs on atlassian forge.",
+  "speed": 0.93,
+  "tries": 2,
+  "stretch": 1,
+  "wps": 2.286,
+  "dur": 9.186,
+  "profile": "191e251b"
+ },
+ "l02": {
+  "text": "The F C C rule gives a phone or cable provider thirty minutes to tell each center.",
+  "tts": null,
+  "heard": "The FCC rule gives a phone or cable provider 30 minutes to tell each center.",
+  "speed": 0.77,
+  "tries": 5,
+  "stretch": 1,
+  "wps": 2.206,
+  "dur": 7.706,
+  "profile": "191e251b"
+ },
+ "l06": {
+  "text": "Ringdown starts the clock the moment someone declares the outage on the Jira ticket.",
+  "tts": null,
+  "heard": "Ring down starts the clock the moment someone declares the outage on the Jira ticket.",
+  "speed": 1,
+  "tries": 3,
+  "stretch": 1,
+  "wps": 2.223,
+  "dur": 6.297,
+  "profile": "191e251b"
+ },
+ "l10": {
+  "text": "Every log becomes a tamper-evident receipt, chained to the last, and the whole chain verifies.",
+  "tts": null,
+  "heard": "Every log becomes a tamper-evident receipt chained to the last and the whole chain verifies.",
+  "speed": 1,
+  "tries": 2,
+  "stretch": 1,
+  "wps": 2.154,
+  "dur": 6.962,
+  "profile": "191e251b"
+ },
+ "l14": {
+  "text": "Teamwork Graph connects the center directory. Ask which centers a phone switch serves, and Rovo answers from those directory objects, with a contact for each.",
+  "tts": null,
+  "heard": "Teamwork graph connects the center directory. Ask which centers a phone switch serves and rovo answers from those directory objects with a contact for each.",
+  "speed": 1,
+  "tries": 2,
+  "stretch": 1,
+  "wps": 2.128,
+  "dur": 11.75,
+  "profile": "191e251b"
+ },
+ "l03": {
+  "text": "Ringdown is built for the shift lead in that provider's network operations center. This is their clock.",
+  "tts": null,
+  "heard": "Ring down is built for the shift lead in that provider's network operations center. This is their clock.",
+  "speed": 1,
+  "tries": 2,
+  "stretch": 1,
+  "wps": 2.229,
+  "dur": 7.626,
+  "profile": "191e251b"
+ },
+ "l07": {
+  "text": "It works out every duty: each affected center, the F C C notice, the follow-ups, each with its legal clause and deadline.",
+  "tts": null,
+  "heard": "It works out every duty, each affected center, the FCC notice, the follow-ups, each with its legal clause and deadline.",
+  "speed": 0.9,
+  "tries": 4,
+  "stretch": 1,
+  "wps": 2.271,
+  "dur": 9.689,
+  "profile": "191e251b"
+ },
+ "l11": {
+  "text": "Miss a deadline and the ticket turns red, with ten thousand dollars of base forfeiture exposure for each late center. Ringdown comments on the ticket and labels it.",
+  "tts": null,
+  "heard": "Miss a deadline and the ticket turns red with $10,000 of base forfeiture exposure for each late center. Ring down comments on the ticket and labels it.",
+  "speed": 1,
+  "tries": 2,
+  "stretch": 1,
+  "wps": 2.31,
+  "dur": 12.121,
+  "profile": "191e251b"
+ },
+ "l15": {
+  "text": "Any agent that speaks M C P, the open tool standard, can call Ringdown too. List due obligations returns every open duty, with the exposure.",
+  "tts": null,
+  "heard": "Any agent that speaks MCP, the open tool standard, can call ring down too. List due obligations returns every open duty with the exposure.",
+  "speed": 0.97,
+  "tries": 3,
+  "stretch": 1,
+  "wps": 2.389,
+  "dur": 10.466,
+  "profile": "191e251b"
+ },
+ "l04": {
+  "text": "A T and T, nine hundred fifty thousand dollars. Charter, fifteen million. CenturyLink, now Lumen, three million eight hundred thousand.",
+  "tts": null,
+  "heard": "TNT $950,000 Charter $15,000,000 CenturyLink now Lumen $3,800,000.",
+  "speed": 1,
+  "tries": 2,
+  "stretch": 1,
+  "wps": 1.999,
+  "dur": 10.007,
+  "profile": "191e251b"
+ },
+ "l08": {
+  "text": "For each center it drafts the notice. What it cannot know stays marked missing. Ringdown never invents a field.",
+  "tts": null,
+  "heard": "For each center, it drafts the notice. What it cannot know stays marked missing. Ringdown never invents a field.",
+  "speed": 1,
+  "tries": 2,
+  "stretch": 1,
+  "wps": 2.309,
+  "dur": 8.228,
+  "profile": "191e251b"
+ },
+ "l12": {
+  "text": "The operations board ranks every live outage by its next deadline, with exposure totalled.",
+  "tts": null,
+  "heard": "The operations board ranks every live outage by its next deadline, with exposure totalled.",
+  "speed": 1,
+  "tries": 1,
+  "stretch": 1,
+  "wps": 2.073,
+  "dur": 6.752,
+  "profile": "191e251b"
+ },
+ "l16": {
+  "text": "And only members of the team linked to the Jira project can log a notice. Anyone else is refused.",
+  "tts": null,
+  "heard": "And only members of the team linked to the Jira project can log a notice. Anyone else is refused.",
+  "speed": 0.82,
+  "tries": 2,
+  "stretch": 1,
+  "wps": 2.215,
+  "dur": 8.576,
+  "profile": "191e251b"
+ }
+}

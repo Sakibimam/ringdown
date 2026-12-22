@@ -1,0 +1,124 @@
+{
+ "duration": 152.418,
+ "lines": [
+  {
+   "id": "l01",
+   "text": "About four hundred calls to nine one one failed. Eight nine one one centers were not told in time.",
+   "start": 0,
+   "end": 8.172,
+   "wps": 2.325
+  },
+  {
+   "id": "l02",
+   "text": "The F C C rule gives a phone or cable provider thirty minutes to tell each center.",
+   "start": 8.472,
+   "end": 16.178,
+   "wps": 2.206
+  },
+  {
+   "id": "l03",
+   "text": "Ringdown is built for the shift lead in that provider's network operations center. This is their clock.",
+   "start": 16.478,
+   "end": 24.103,
+   "wps": 2.229
+  },
+  {
+   "id": "l04",
+   "text": "A T and T, nine hundred fifty thousand dollars. Charter, fifteen million. CenturyLink, now Lumen, three million eight hundred thousand.",
+   "start": 24.403,
+   "end": 34.41,
+   "wps": 1.999
+  },
+  {
+   "id": "l05",
+   "text": "Late notices to nine one one centers appear in every one of these cases.",
+   "start": 34.71,
+   "end": 40.629,
+   "wps": 2.365
+  },
+  {
+   "id": "l06",
+   "text": "Ringdown starts the clock the moment someone declares the outage on the Jira ticket.",
+   "start": 40.929,
+   "end": 47.227,
+   "wps": 2.223
+  },
+  {
+   "id": "l07",
+   "text": "It works out every duty: each affected center, the F C C notice, the follow-ups, each with its legal clause and deadline.",
+   "start": 47.527,
+   "end": 57.216,
+   "wps": 2.271
+  },
+  {
+   "id": "l08",
+   "text": "For each center it drafts the notice. What it cannot know stays marked missing. Ringdown never invents a field.",
+   "start": 57.516,
+   "end": 65.744,
+   "wps": 2.309
+  },
+  {
+   "id": "l09",
+   "text": "Ringdown calls no one and sends nothing. The shift lead makes the call, then logs it: who, when, and how.",
+   "start": 66.044,
+   "end": 74.907,
+   "wps": 2.257
+  },
+  {
+   "id": "l10",
+   "text": "Every log becomes a tamper-evident receipt, chained to the last, and the whole chain verifies.",
+   "start": 75.207,
+   "end": 82.169,
+   "wps": 2.154
+  },
+  {
+   "id": "l11",
+   "text": "Miss a deadline and the ticket turns red, with ten thousand dollars of base forfeiture exposure for each late center. Ringdown comments on the ticket and labels it.",
+   "start": 82.469,
+   "end": 94.59,
+   "wps": 2.31
+  },
+  {
+   "id": "l12",
+   "text": "The operations board ranks every live outage by its next deadline, with exposure totalled.",
+   "start": 94.89,
+   "end": 101.643,
+   "wps": 2.073
+  },
+  {
+   "id": "l13",
+   "text": "Ringdown also lives in Rovo. Ask which nine one one notices are due, and the Ringdown agent lists each with its clause.",
+   "start": 101.943,
+   "end": 111.24,
+   "wps": 2.366
+  },
+  {
+   "id": "l14",
+   "text": "Teamwork Graph connects the center directory. Ask which centers a phone switch serves, and Rovo answers from those directory objects, with a contact for each.",
+   "start": 111.54,
+   "end": 123.29,
+   "wps": 2.128
+  },
+  {
+   "id": "l15",
+   "text": "Any agent that speaks M C P, the open tool standard, can call Ringdown too. List due obligations returns every open duty, with the exposure.",
+   "start": 123.59,
+   "end": 134.056,
+   "wps": 2.389
+  },
+  {
+   "id": "l16",
+   "text": "And only members of the team linked to the Jira project can log a notice. Anyone else is refused.",
+   "start": 134.356,
+   "end": 142.932,
+   "wps": 2.215
+  },
+  {
+   "id": "l17",
+   "text": "Ringdown. Thirty minutes to tell nine one one. It starts the clock when you find the outage. Runs on Atlassian Forge.",
+   "start": 143.232,
+   "end": 152.418,
+   "wps": 2.286
+  }
+ ]
+}

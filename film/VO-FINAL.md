@@ -1,23 +1,21 @@
 # Ringdown demo film: final voice-over script
 
-Narration is empty on purpose. Each line carries the second it starts and ends in ringdown-demo-novo.mp4 (138.9 s, 30 fps, 1920x1080). Record one voice file per row and drop it at its start time. Speaking rate to fit: about 2.5 words per second.
+Voice: riya. Runtime 2:36. Every line passed a strict Whisper read-back (words and numbers) before it was accepted.
 
-The one sentence: Ringdown starts the FCC's thirty-minute clock for every affected 911 centre the moment someone declares an outage on the Jira ticket, then keeps proof of every notice.
-
-Protagonist: the duty lead at a phone company, on INC-3 "Calder Bend softswitch A down", found at 07:40. INC-1 and INC-2 are introduced in row 3 as the two earlier outages and return once, on the board, in row 8.
-
-Two terms, each defined on first use: PSAP (rows 1 and 2) and user-minutes (row 4).
-
-All footage after 0:19 is the live Jira site (one-atlas-d4p4w.atlassian.net, app id 0489ba53-3a06-450d-8650-bc5ba42a6743), captured 2026-12-22. Penalty lines are quoted from the FCC orders themselves (DA 24-842, DA 24-708, DA 21-1543).
-
-| # | Start | End | Voice-over | On screen (burned-in caption) |
-|---|-------|-----|------------|-------------------------------|
-| 1 | 0:00.0 | 0:09.0 | When a phone network fails, every 911 call centre it serves must be told within thirty minutes. The rule calls each one a PSAP. | A handset rings while a 30:00 dial drains. Captions: "A network fails. 911 centres must hear it in 30 minutes." then "The rule calls each one a PSAP." Chip: "PSAP = the 911 call centre". |
-| 2 | 0:09.0 | 0:19.0 | Miss the clock and the FCC fines you. AT&T, nine hundred fifty thousand dollars. Charter, fifteen million. Lumen, three point eight million. | The three FCC orders in turn, the penalty sentence highlighted on the real page, a running total. Caption: "Miss the clock, and the FCC fines you." |
-| 3 | 0:19.0 | 0:33.7 | This is the duty lead's third outage this morning: Calder Bend's softswitch, the box that routes its calls, is down. The duty lead declares it on the ticket, what failed, when it began, when it was found. The clock starts at that moment. | Live Jira INC-3, Ringdown panel, Declare outage form filled and submitted. Captions: "The duty lead's third outage today: Calder Bend softswitch A is down." / "The duty lead declares it on the ticket." / "Ringdown starts the clock at discovery." |
-| 4 | 0:33.7 | 0:53.2 | Thirty minutes for each of three centres, due at eight ten, with the FCC rule quoted on every card. A meter counts user-minutes, the number of customers cut off multiplied by the minutes they have been out, and names the minute the outage becomes reportable: eight fourteen. | "30 min left. Due 08:10." Meter "reportable at 08:14". Chip: "User-minutes = customers cut off x minutes". Duty cards scroll. Captions: "30 minutes for each of three centres. Due 08:10." / "Every card quotes the FCC rule it comes from." |
-| 5 | 0:53.2 | 1:25.2 | Ringdown drafts the notice from the record. Where the record is silent it prints MISSING, never a guess. The lead fills the gaps, picks up the phone and calls the centre. Then logs the call: who, when, how. The card turns green, and the log becomes a receipt chained to the one before it. | Draft dialog "3 field(s) marked MISSING", facts typed, draft "Every field is filled", log dialog, card LOGGED 07:49 before the deadline, receipt #30 chained to #29 and #28. |
-| 6 | 1:25.2 | 1:39.5 | Two centres still wait. Ten minutes before the deadline, Ringdown posts on the ticket itself and labels it, so everyone working the incident sees what is due. | The Ringdown comment on INC-3 ("due in 7 min"), then the ringdown-due label. Captions: "Two centres still wait. Ten minutes out, Ringdown posts on the ticket." / "It labels the ticket ringdown-due, too." |
-| 7 | 1:39.5 | 1:56.9 | Or just ask. Jira's Rovo chat has a Ringdown agent. Is this outage reportable, and what is due when? It reads the live duties and answers: reportable, and the 988 centre is next. | Rovo chat, Ringdown agent, the question typed, the answer "This outage (INC-3) is reportable ... Due Next". Captions: "Or just ask. Rovo, with the Ringdown agent." / "Is this outage reportable, and what is due when?" / "The agent reads the live duties, then answers." |
-| 8 | 1:56.9 | 2:13.9 | Every live outage ranks by its next deadline, and the two from earlier this morning are already late, in red. One click verifies the whole receipt chain. | Ringdown NOC board: INC-2 and INC-1 overdue, INC-3 next. Then "Receipt chain verified: 31 receipts". Captions: "Every live outage ranks by its next deadline. Late ones go red." / "One click verifies the whole receipt chain." |
-| 9 | 2:13.9 | 2:18.9 | Ringdown. It starts the clock when you find the outage, and keeps proof of every notice. | End card: wordmark, the one sentence, "Atlassian Forge app for Jira, Rovo agent, Teamwork Graph, MCP", github.com/kamalbuilds/ringdown. |
+- 0:00.4 l01: About four hundred calls to nine one one failed. Eight nine one one centers were not told in time.
+- 0:08.9 l02: The F C C rule gives a phone or cable provider thirty minutes to tell each center.
+- 0:16.9 l03: Ringdown is built for the shift lead in that provider's network operations center. This is their clock.
+- 0:24.8 l04: A T and T, nine hundred fifty thousand dollars. Charter, fifteen million. CenturyLink, now Lumen, three million eight hundred thousand.
+- 0:35.1 l05: Late notices to nine one one centers appear in every one of these cases.
+- 0:41.3 l06: Ringdown starts the clock the moment someone declares the outage on the Jira ticket.
+- 0:47.9 l07: It works out every duty: each affected center, the F C C notice, the follow-ups, each with its legal clause and deadline.
+- 0:57.9 l08: For each center it drafts the notice. What it cannot know stays marked missing. Ringdown never invents a field.
+- 1:06.4 l09: Ringdown calls no one and sends nothing. The shift lead makes the call, then logs it: who, when, and how.
+- 1:15.6 l10: Every log becomes a tamper-evident receipt, chained to the last, and the whole chain verifies.
+- 1:22.9 l11: Miss a deadline and the ticket turns red, with ten thousand dollars of base forfeiture exposure for each late center. Ringdown comments on the ticket and labels it.
+- 1:35.3 l12: The operations board ranks every live outage by its next deadline, with exposure totalled.
+- 1:42.3 l13: Ringdown also lives in Rovo. Ask which nine one one notices are due, and the Ringdown agent lists each with its clause.
+- 1:51.9 l14: Teamwork Graph connects the center directory. Ask which centers a phone switch serves, and Rovo answers from those directory objects, with a contact for each.
+- 2:04.0 l15: Any agent that speaks M C P, the open tool standard, can call Ringdown too. List due obligations returns every open duty, with the exposure.
+- 2:14.8 l16: And only members of the team linked to the Jira project can log a notice. Anyone else is refused.
+- 2:23.6 l17: Ringdown. Thirty minutes to tell nine one one. It starts the clock when you find the outage. Runs on Atlassian Forge.
