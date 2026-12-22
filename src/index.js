@@ -205,10 +205,11 @@ resolver.define('updateOutage', async ({ payload, context }) => {
   if (!current) return { ok: false, errors: [`no outage declared on ${issueKey}`] };
   const tz = await zoneFor(payload);
   const w = whens(payload, tz, service.now());
+  const { areaIds, completeLoss, facts, impact, cause, startText, etaText } = payload || {};
   const patch = {};
-  for (const k of ['areaIds', 'completeLoss', 'facts', 'impact', 'cause']) if (payload?.[k] !== undefined) patch[k] = payload[k];
-  if (payload?.startText) patch.startAt = w.pick(payload.startText, { relativeTo: current.outage.discoveredAt });
-  if (payload?.etaText !== undefined) patch.eta = payload.etaText ? w.pick(payload.etaText) : null;
+  for (const [k, v] of Object.entries({ areaIds, completeLoss, facts, impact, cause })) if (v !== undefined) patch[k] = v;
+  if (startText) patch.startAt = w.pick(startText, { relativeTo: current.outage.discoveredAt });
+  if (etaText !== undefined) patch.eta = etaText ? w.pick(etaText) : null;
   if (w.errors.length) return { ok: false, errors: w.errors };
   return service.updateOutage({ issueKey, patch, by });
 });

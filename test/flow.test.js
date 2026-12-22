@@ -199,6 +199,35 @@ test('provider settings feed the draft notice; bad values are refused', async ()
   assert.match(d.draft.text, /America\/Chicago \(UTC-06:00\)/);
 });
 
+test('the exact payloads the UI sends are accepted: declare, update, log, restore, draft', async () => {
+  await ready();
+  const declared = await asNoc('declareOutage', {
+    issueKey: 'INC-204', serviceType: 'voip', areaIds: ['harlan-voip-a'], startText: '-45m', discoveredText: 'now', completeLoss: false,
+    facts: { affects911: 'unknown', affects988: 'no', specialOffices: 'unknown' }, impact: '', cause: '', etaText: '', tz: 'America/New_York',
+  });
+  assert.equal(declared.ok, true, JSON.stringify(declared));
+  assert.equal(declared.outage.eta, null);
+  assert.equal(declared.assessment.verdict, 'provisional');
+  const updated = await asNoc('updateOutage', {
+    issueKey: 'INC-204', facts: { affects911: 'yes', affects988: 'no', specialOffices: 'no' }, completeLoss: true, impact: 'dropped 911 calls', cause: 'SBC fault', etaText: '', startText: '', tz: 'America/New_York',
+  });
+  assert.equal(updated.ok, true, JSON.stringify(updated));
+  assert.equal(updated.assessment.verdict, 'reportable');
+  const draft = await asNoc('draftNotice', { issueKey: 'INC-204', psapId: 'harlan-911', messageType: 'auto' });
+  assert.equal(draft.ok, true);
+  assert.equal(draft.draft.messageType, 'initial');
+  const logged = await asNoc('logNotification', { issueKey: 'INC-204', obligationId: 'PSAP_NOTICE:harlan-911', channel: 'phone+email', atText: 'now', reference: '', content: '', useDraft: true, tz: 'America/New_York' });
+  assert.equal(logged.ok, true, JSON.stringify(logged));
+  const restored = await asNoc('restoreOutage', { issueKey: 'INC-204', endText: 'now', tz: 'America/New_York' });
+  assert.equal(restored.ok, true, JSON.stringify(restored));
+  assert.equal(restored.assessment.state, 'restored');
+  const noc = await asNoc('getNoc', { tz: 'America/New_York' });
+  assert.equal(noc.live[0].outage.issueKey, 'INC-204');
+  const imp = await asNoc('importDirectory', { type: 'psaps', text: 'id,name,kind\nzz-911,Zed 911,911', dryRun: true });
+  assert.equal(imp.ok, true);
+  assert.equal((await asNoc('listReceipts', { issueKey: '', limit: 100 })).chain.ok, true);
+});
+
 test('manifest handlers all resolve to exports of index.js', () => {
   const manifest = readFileSync(new URL('../manifest.yml', import.meta.url), 'utf8');
   const handlers = [...manifest.matchAll(/handler:\s*index\.(\w+)/g)].map((m) => m[1]);
