@@ -297,10 +297,10 @@ test('draft: every 4.9(h)(2) field is filled when the record has it, MISSING whe
 test('connector objects: required url, workspace scope, directory data only', async () => {
   const { svc } = await setup({ demo: true });
   await declare(svc, { impact: 'SECRET-IMPACT', cause: 'SECRET-CAUSE' });
-  const { objects } = await svc.prepareConnectorIngest({ baseUrl: 'https://demo.atlassian.net' });
+  const { objects } = await svc.prepareConnectorIngest({ baseUrl: 'https://demo.atlassian.net/jira/apps/app-1/env-1' });
   assert.equal(objects.length, 14);
   for (const o of objects) {
-    assert.match(o.url, /^https:\/\/demo\.atlassian\.net\/jira\/apps#ringdown-/);
+    assert.match(o.url, /^https:\/\/demo\.atlassian\.net\/jira\/apps\/app-1\/env-1\?ringdown=ringdown-/);
     assert.deepEqual(o.permissions, [{ accessControls: [{ principals: [{ type: 'ATLASSIAN_WORKSPACE' }] }] }]);
     assert.ok(o.createdAt && o.lastUpdatedAt && o.displayName && o['atlassian:document'].content.text);
   }

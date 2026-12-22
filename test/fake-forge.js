@@ -95,7 +95,8 @@ const graph = {
 };
 
 mock.module('@forge/kvs', { namedExports: { kvs, WhereConditions } });
-mock.module('@forge/api', { defaultExport: api, namedExports: { route } });
+const getAppContext = () => ({ appAri: 'ari:cloud:ecosystem::app/app-1', environmentAri: 'ari:cloud:ecosystem::environment/app-1/env-1' });
+mock.module('@forge/api', { defaultExport: api, namedExports: { route, getAppContext } });
 mock.module('@forge/teamwork-graph', { namedExports: { graph } });
 export const index = await import('../src/index.js');
 

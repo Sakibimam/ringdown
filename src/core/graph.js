@@ -8,8 +8,10 @@
 // contact, service-area name and subscriber count. Outage records, notices,
 // receipts and provider settings never leave Forge KVS.
 // Object shape per developer.atlassian.com setObjects / Document object type:
-// url, createdAt and lastUpdatedAt are required (checked against the
-// @forge/teamwork-graph 5.5.0 types).
+// url, createdAt and lastUpdatedAt are required, category is upper case
+// (checked against the @forge/teamwork-graph 5.5.0 types). baseUrl is the
+// app's own deep link, https://<site>/jira/apps/<appId>/<envId>, so a search
+// hit opens the Ringdown NOC.
 import { contactFreshness } from '../part4/engine.js';
 
 const SERVICE = { voip: 'Interconnected VoIP', cable: 'Cable', wireline: 'Wireline' };
@@ -19,13 +21,13 @@ const common = (id, record, name, lines, baseUrl, extra = {}) => ({
   id,
   updateSequenceNumber: Math.max(1, record.version || 1),
   displayName: name,
-  url: `${baseUrl}/jira/apps#${id}`,
+  url: `${baseUrl}?ringdown=${id}`,
   createdAt: record.createdAt,
   lastUpdatedAt: record.updatedAt || record.createdAt,
   permissions: [{ accessControls: [{ principals: [{ type: 'ATLASSIAN_WORKSPACE' }] }] }],
   ...extra,
   'atlassian:document': {
-    type: { category: 'document' },
+    type: { category: 'DOCUMENT' },
     content: { mimeType: 'text/plain', text: lines.join('\n') },
     labels: ['ringdown', 'fcc-part-4'],
   },

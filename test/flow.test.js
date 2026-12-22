@@ -165,7 +165,7 @@ test('connector: onConnectionChange pushes the directory with required fields; s
   assert.equal(r.success, true, JSON.stringify(r));
   assert.equal(r.ingested, 14);
   assert.equal(graphCalls[0].connectionId, 'conn-1');
-  assert.ok(graphCalls[0].objects.every((o) => o.url.startsWith('https://demo.atlassian.net/jira/apps#') && o.schemaVersion && o.createdAt));
+  assert.ok(graphCalls[0].objects.every((o) => o.url.startsWith('https://demo.atlassian.net/jira/apps/app-1/env-1?ringdown=ringdown-') && o['atlassian:document'].type.category === 'DOCUMENT' && o.schemaVersion && o.createdAt));
   const csv = 'id,name,county,state,kind,contactName,phone,email,contactConfirmedAt\nnew-911,New 911,New County,OH,911,Pat,937-555-0190,pat@new911.example,';
   assert.equal((await asNoc('importDirectory', { type: 'psaps', text: csv, dryRun: false })).ok, true);
   const sync = await asNoc('syncDirectory', {});

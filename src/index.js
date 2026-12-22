@@ -13,7 +13,7 @@
 //   ringdown-due label; it announces a deterministic deadline and changes
 //   nothing else.
 import ResolverModule from '@forge/resolver';
-import api, { route } from '@forge/api';
+import api, { route, getAppContext } from '@forge/api';
 import { kvs, WhereConditions } from '@forge/kvs';
 import { graph } from '@forge/teamwork-graph';
 import { createService, obligationLabel } from './core/service.js';
@@ -411,12 +411,21 @@ async function siteBaseUrl() {
   return baseUrl.replace(/\/$/, '');
 }
 
+// https://<site>/jira/apps/<appId>/<envId>: the Ringdown NOC page of this installation.
+async function appDeepLink() {
+  const { appAri, environmentAri } = getAppContext();
+  const appId = /app\/([^/]+)$/.exec(appAri)?.[1];
+  const envId = /environment\/[^/]+\/([^/]+)$/.exec(environmentAri)?.[1];
+  if (!appId || !envId) throw new Error('Forge app context has no app or environment id');
+  return `${await siteBaseUrl()}/jira/apps/${appId}/${envId}`;
+}
+
 async function ingestDirectory(connectionId) {
   if (!connectionId) return { success: false, message: 'Connect the Ringdown directory in Atlassian Administration first (Apps, Connected apps, Teamwork Graph connectors).' };
   let ingested = 0;
   const rejected = [];
   try {
-    const { objects } = await service.prepareConnectorIngest({ baseUrl: await siteBaseUrl() });
+    const { objects } = await service.prepareConnectorIngest({ baseUrl: await appDeepLink() });
     for (const batch of batches(objects)) {
       const response = await graph.setObjects({ objects: batch, connectionId });
       if (!response?.success) { rejected.push({ error: response?.error || 'setObjects returned success=false' }); continue; }
