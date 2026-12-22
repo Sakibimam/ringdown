@@ -14,16 +14,16 @@ The declared outage, the 911 center directory and the saved regulation text feed
 
 ```mermaid
 flowchart LR
-  O[Outage declared on a Jira issue] --> E[FCC Part 4 engine]
-  D[(911 center directory)] --> E
-  Q[eCFR 47 CFR 4.9 snapshot] --> E
-  E --> K[Duty clocks and user-minute meter] --> N[Notice draft, gaps marked MISSING]
-  N --> P{Person calls and logs} --> R[(SHA-256 receipt chain)]
-  S[Five-minute trigger] --> J[Jira comment and label]
+  O["Outage declared on a Jira issue"] --> E["FCC Part 4 engine"]
+  D[("911 center directory")] --> E
+  Q["eCFR 47 CFR 4.9 snapshot"] --> E
+  E --> K["Duty clocks and user-minute meter"] --> N["Notice draft, gaps marked MISSING"]
+  N --> P{"Person calls and logs"} --> R[("SHA-256 receipt chain")]
+  S["Five-minute trigger"] --> J["Jira comment and label"]
   K --> S
-  D -->|connector| G[Teamwork Graph]
-  G -->|team membership check| P
-  AI[Rovo agent and MCP clients] -->|assess, list due| E
+  D -->|"connector"| G["Teamwork Graph"]
+  G -->|"team membership check"| P
+  AI["Rovo agent and MCP clients"] -->|"assess, list due"| E
 ```
 
 ### Why Atlassian MCP matters during an outage
