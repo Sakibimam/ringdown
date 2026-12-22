@@ -127,6 +127,19 @@ test('receipt chain: tampering and deletion are detected', async () => {
   assert.equal((await svc.verifyReceiptChain()).ok, false);
 });
 
+test('receipt chain: a receipt re-hashed on its own still breaks the link to its predecessor', async () => {
+  const { svc, kv } = await setup({ demo: true });
+  await declare(svc);
+  await log(svc);
+  const key = (await kv.queryPrefix('receipt:')).map((r) => r.key).sort().at(-1);
+  const { hash, ...rest } = await kv.get(key);
+  const forged = { ...rest, prevHash: 'f'.repeat(64) };
+  await kv.set(key, { ...forged, hash: hashObject(forged) });
+  const bad = await svc.verifyReceiptChain();
+  assert.equal(bad.ok, false);
+  assert.equal(bad.reason, 'prevHash mismatch');
+});
+
 test('updateOutage: facts change the duties and leave a diff receipt; discovery time is locked', async () => {
   const { svc } = await setup({ demo: true });
   await declare(svc, { facts: { affects911: 'unknown', affects988: 'unknown', specialOffices: 'unknown' } });
@@ -181,12 +194,12 @@ test('directory import: dry run saves nothing, one bad row saves nothing, good f
 
 test('confirmContact refreshes the 4.9(h)(1) clock and leaves a receipt', async () => {
   const { svc } = await setup({ demo: true });
-  const before = (await svc.directoryView()).psaps.find((p) => p.id === 'calder-fire');
+  const before = (await svc.directoryView()).psaps.find((p) => p.id === 'harlan-sheriff');
   assert.equal(before.freshness.stale, true);
-  const r = await svc.confirmContact({ psapId: 'calder-fire', by: 'noc-lead' });
+  const r = await svc.confirmContact({ psapId: 'harlan-sheriff', by: 'noc-lead' });
   assert.equal(r.ok, true);
   assert.equal(r.receipt.clause, '47 CFR 4.9(h)(1)');
-  const after = (await svc.directoryView()).psaps.find((p) => p.id === 'calder-fire');
+  const after = (await svc.directoryView()).psaps.find((p) => p.id === 'harlan-sheriff');
   assert.equal(after.freshness.stale, false);
   assert.match((await svc.confirmContact({ psapId: 'ghost', by: 'x' })).errors.join(), /unknown PSAP/);
 });
@@ -204,7 +217,7 @@ test('demo NOC: 6 areas, 8 PSAPs, 2 closed outages with full logs, one stale con
   }
   assert.ok(board.closed.some((c) => c.notifications.some((n) => n.lateMinutes > 0)));
   const stale = (await svc.directoryView()).psaps.filter((p) => p.freshness.stale);
-  assert.deepEqual(stale.map((p) => p.id), ['calder-fire']);
+  assert.deepEqual(stale.map((p) => p.id), ['harlan-sheriff']);
   assert.equal((await svc.verifyReceiptChain()).ok, true);
   assert.equal((await svc.loadDemo({ by: 'u' })).already, true);
   const purged = await svc.purgeDemo({ by: 'u' });

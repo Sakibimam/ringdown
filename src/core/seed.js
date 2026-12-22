@@ -8,10 +8,10 @@ const iso = (ms) => new Date(ms).toISOString();
 
 const PSAPS = [
   ['harlan-911', 'Harlan Ridge County 911 Center', 'Harlan Ridge County', '911', 'Dana Whitfield', '937-555-0142', 'dispatch@harlanridge911.example', 62],
-  ['harlan-sheriff', 'Harlan Ridge Sheriff Dispatch (secondary PSAP)', 'Harlan Ridge County', '911', 'Marcus Odell', '937-555-0143', 'sheriff-dispatch@harlanridge911.example', 120],
+  ['harlan-sheriff', 'Harlan Ridge Sheriff Dispatch (secondary PSAP)', 'Harlan Ridge County', '911', 'Marcus Odell', '937-555-0143', 'sheriff-dispatch@harlanridge911.example', 425],
   ['harlan-ems', 'Harlan Ridge EMS Communications', 'Harlan Ridge County', '911', 'Priya Raman', '937-555-0144', 'ems-comms@harlanridge911.example', 33],
   ['calder-911', 'Calder Bend 911 Emergency Communications', 'Calder Bend County', '911', 'Lena Brandt', '937-555-0161', 'comms@calderbend911.example', 90],
-  ['calder-fire', 'Calder Bend Fire and Rescue Dispatch', 'Calder Bend County', '911', 'Tomas Reyes', '937-555-0162', 'fire-dispatch@calderbend911.example', 425],
+  ['calder-fire', 'Calder Bend Fire and Rescue Dispatch', 'Calder Bend County', '911', 'Tomas Reyes', '937-555-0162', 'fire-dispatch@calderbend911.example', 33],
   ['tricounty-backup', 'Tri-County Regional Backup PSAP', 'Calder Bend County', '911', 'Hollis Park', '937-555-0170', 'backup@tricounty911.example', 200],
   ['harlan-988', 'Harlan Ridge Crisis Line 988 Center', 'Harlan Ridge County', '988', 'Noor Haddad', '937-555-0181', 'lifeline@harlanridge-crisis.example', 150],
   ['calder-988', 'Calder Bend 988 Crisis Center', 'Calder Bend County', '988', 'Ivor Lindqvist', '937-555-0182', 'lifeline@calderbend-crisis.example', 45],

@@ -130,7 +130,8 @@ test('Rovo actions: assess, draft, log asks for confirmation first, list-due', a
   assert.equal(a.declared, true);
   assert.equal(a.verdict, 'reportable');
   assert.ok(a.duties.every((d) => d.clause.startsWith('47 CFR 4.9') && d.clauseText));
-  assert.equal(a.staleContacts.length, 0);
+  assert.deepEqual(a.staleContacts.map((d) => d.id), ['CONTACT_CONFIRM:harlan-sheriff']);
+  assert.equal(a.staleContacts[0].clause, '47 CFR 4.9(h)(1)');
 
   const amb = await index.draftPsapNotice({ issueKey: 'INC-204', psap: 'harlan' }, ctx);
   assert.match(amb.error, /matches several PSAPs/);
