@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseWhen, formatLocal, zoneLabel, zonedToMs } from '../src/part4/time.js';
+import { parseWhen, formatLocal, formatZoned, humanize, plural, zoneLabel, zonedToMs } from '../src/part4/time.js';
 import { PEOPLE_QUERY, TEAMS_BY_SPACE_QUERY, TEAM_MEMBERS_QUERY, classify, judgeMembership, loggerDecision, parseTeams, parseMembers, parsePeople, projectAri, userAri } from '../src/core/twg.js';
 import { parseDirectory } from '../src/core/directory.js';
 
@@ -77,4 +77,13 @@ test('directory CSV: quoted commas, subscriber separators, unknown references, b
   assert.equal(bad.errors.length, 3);
   assert.ok(parseDirectory('psaps', '', {}).errors.length);
   assert.ok(parseDirectory('areas', 'id,name,serviceType,subscribers\nx1,A,voip,0', {}).errors.some((e) => /whole number/.test(e)));
+});
+
+test('humanize cleans old receipts for display: instants in the site zone, "area(s)" as a real plural; plural() agrees', () => {
+  const old = 'Declared voip outage on 1 area(s), started 2026-12-22T14:25:00.000Z, discovered 2026-12-22T14:50:00Z';
+  assert.equal(humanize(old, 'America/New_York'), 'Declared voip outage on 1 area, started 2026-12-22 09:25 EST, discovered 2026-12-22 09:50 EST');
+  assert.equal(humanize('3 duty(ies) and 2 field(s)', 'UTC'), '3 duties and 2 fields');
+  assert.equal(humanize('1 duty(ies), 1 box(es)', 'UTC'), '1 duty, 1 box');
+  assert.equal(formatZoned('2026-07-01T16:00:00Z', 'America/New_York'), '2026-07-01 12:00 EDT');
+  assert.deepEqual([plural(1, 'late notice'), plural(2, 'late notice'), plural(0, 'row')], ['1 late notice', '2 late notices', '0 rows']);
 });

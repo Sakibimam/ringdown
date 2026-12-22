@@ -36,6 +36,23 @@ export function formatLocal(iso, tz = 'UTC') {
   return `${p.year}-${two(p.month)}-${two(p.day)} ${two(p.hour)}:${two(p.minute)}`;
 }
 
+/** "2026-12-22 09:12 EST": display form, the zone always named. */
+export function formatZoned(iso, tz = 'UTC') {
+  if (!iso) return '';
+  const name = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'short' }).formatToParts(new Date(iso)).find((p) => p.type === 'timeZoneName')?.value;
+  return `${formatLocal(iso, tz)} ${name}`;
+}
+
+export const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+const ISO_INSTANT = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z/g;
+/** Receipts are hash-chained text and cannot be rewritten, so old ones are cleaned on display: instants in the site zone, "area(s)" as a real plural. */
+export function humanize(text, tz = 'UTC') {
+  return String(text ?? '')
+    .replace(ISO_INSTANT, (m) => formatZoned(m, tz))
+    .replace(/\b(\d+) (\w+?)\((s|es|ies)\)/g, (_, n, w, end) => (n === '1' ? `1 ${w}` : `${n} ${end === 'ies' ? `${w.slice(0, -1)}ies` : `${w}${end}`}`));
+}
+
 /** "America/New_York (UTC-05:00)": the zone notation 4.9(h)(2)(iv) asks for. */
 export function zoneLabel(iso, tz = 'UTC') {
   const off = offsetMs(Date.parse(iso), tz) / MIN;

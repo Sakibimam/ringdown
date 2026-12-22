@@ -19,7 +19,7 @@ import { graph } from '@forge/teamwork-graph';
 import { createService, obligationLabel } from './core/service.js';
 import { adf, jqlForKeys, validIssueKeys } from './core/jira.js';
 import { batches } from './core/graph.js';
-import { parseWhen, validZone } from './part4/time.js';
+import { formatZoned, humanize, parseWhen, validZone } from './part4/time.js';
 import {
   COMMENT_WINDOW, MAX_TEAMS, PEOPLE_QUERY, TEAMS_BY_SPACE_QUERY, TEAM_MEMBERS_QUERY,
   classify, issueAri, judgeMembership, parseMembers, parsePeople, parseTeams, projectAri,
@@ -141,10 +141,35 @@ const accountIdOf = (context) => context?.accountId
 const issueKeyOf = (payload, context) => validIssueKeys([payload?.issueKey || context?.extension?.issue?.key || ''])[0] || null;
 const NO_USER = { ok: false, errors: ['Sign in to Jira: Ringdown records who made each notice.'] };
 
+// One zone everywhere: the provider's own (the site the outage is at). The viewer's browser zone is only
+// the fallback for a site that has not set one, so a NOC lead in Pune and one in Dayton read the same clock.
 async function zoneFor(payload) {
-  if (payload?.tz && validZone(payload.tz)) return payload.tz;
-  const tz = (await service.getConfig()).provider.timezone;
-  return validZone(tz) ? tz : 'UTC';
+  const site = (await service.getConfig()).provider.timezone;
+  if (site && validZone(site)) return site;
+  return payload?.tz && validZone(payload.tz) ? payload.tz : 'UTC';
+}
+
+// Receipts store accountIds. People read names: look each id up once per invocation set (cached for the life of the container).
+const SYSTEM_NAMES = { 'ringdown-clock': 'Ringdown clock' };
+const nameCache = new Map();
+async function nameOf(id) {
+  if (SYSTEM_NAMES[id]) return SYSTEM_NAMES[id];
+  if (!nameCache.has(id)) {
+    let name = null;
+    try {
+      const r = await api.asUser().requestJira(route`/rest/api/3/user?accountId=${id}`, { headers: { Accept: 'application/json' } });
+      if (r.ok) name = (await r.json()).displayName || null;
+    } catch { /* a failed lookup shows the fallback below and is retried next time */ }
+    if (name) nameCache.set(id, name);
+    return name || 'A Jira user';
+  }
+  return nameCache.get(id);
+}
+/** Receipt copies for display: names for ids, instants in the site zone. The stored, hash-chained text is untouched. */
+async function receiptViews(receipts, tz) {
+  const ids = [...new Set(receipts.map((r) => r.by).filter(Boolean))];
+  const names = new Map(await Promise.all(ids.map(async (id) => [id, await nameOf(id)])));
+  return receipts.map((r) => ({ ...r, by: r.by ? names.get(r.by) : r.by, detail: humanize(r.detail, tz) }));
 }
 
 function whens(payload, tz, at) {
@@ -164,8 +189,9 @@ resolver.define('getPanel', async ({ payload, context }) => {
   if (read.error) return { error: read.error };
   const accountId = accountIdOf(context);
   const [v, dir, config] = await Promise.all([service.getOutage(issueKey), service.directoryView(), service.getConfig()]);
+  const tz = await zoneFor(payload);
   const out = {
-    issueKey, summary: read.issue.summary, viewer: accountId, tz: await zoneFor(payload), config, areas: dir.areas,
+    issueKey, summary: read.issue.summary, viewer: accountId, tz, config, areas: dir.areas,
     now: service.now().toISOString(), outage: null, assessment: null, notifications: [], receipts: [],
   };
   if (!v) return out;
@@ -174,7 +200,7 @@ resolver.define('getPanel', async ({ payload, context }) => {
     incidentPeople({ cloudId: context?.cloudId, issueId: payload?.issueId || context?.extension?.issue?.id, issue: read.issue }),
     service.listReceipts({ issueKey }),
   ]);
-  return { ...out, ...v, loggerCheck: check, people, receipts: receipts.slice(-40), psaps: dir.psaps };
+  return { ...out, ...v, loggerCheck: check, people, receipts: await receiptViews(receipts.slice(-40), tz), psaps: dir.psaps };
 });
 
 resolver.define('declareOutage', async ({ payload, context }) => {
@@ -263,8 +289,9 @@ resolver.define('getNoc', async ({ payload, context }) => {
   const [board, dir, config, demo, status] = await Promise.all([
     service.listOutages({ visibleKeys: visible.keys }), service.directoryView(), service.getConfig(), service.demoLoaded(), service.connectorStatus(),
   ]);
+  const exposure = board.live.reduce((t, v) => ({ latePsaps: t.latePsaps + v.assessment.exposure.latePsaps, usd: t.usd + v.assessment.exposure.usd }), { latePsaps: 0, usd: 0 });
   return {
-    viewer: accountId, tz: await zoneFor(payload), now: service.now().toISOString(), live: board.live, closed: board.closed.slice(0, 50),
+    viewer: accountId, tz: await zoneFor(payload), exposure, now: service.now().toISOString(), live: board.live, closed: board.closed.slice(0, 50),
     areas: dir.areas, psaps: dir.psaps, config, demoLoaded: demo, connector: status, searchError: visible.error || null,
   };
 });
@@ -278,7 +305,7 @@ resolver.define('saveConfig', async ({ payload, context }) => {
 });
 resolver.define('listReceipts', async ({ payload }) => {
   const all = await service.listReceipts({ issueKey: payload?.issueKey || null });
-  return { receipts: all.slice(-(Number(payload?.limit) || 100)), chain: await service.verifyReceiptChain() };
+  return { receipts: await receiptViews(all.slice(-(Number(payload?.limit) || 100)), await zoneFor(payload)), chain: await service.verifyReceiptChain() };
 });
 resolver.define('verifyChain', async () => service.verifyReceiptChain());
 resolver.define('exportEvidence', async ({ payload, context }) => {
@@ -309,9 +336,15 @@ async function actionViewer(args, context) {
   return accountIdOf({ ...context, accountId: context?.accountId || args?.context?.accountId || null });
 }
 
-const dutyView = (o) => ({
-  id: o.id, duty: obligationLabel(o), dueAt: o.dueAt, minutesLeft: o.minutesLeft, status: o.status, provisional: o.provisional,
-  provisionalReason: o.provisionalReason, clause: o.clause, clauseText: o.clauseText, doneAt: o.doneAt, lateMinutes: o.lateMinutes,
+const usd = (n) => `$${n.toLocaleString('en-US')}`;
+const exposureView = (e) => ({
+  latePsaps: e.latePsaps, baseForfeitureUsd: e.usd,
+  text: e.latePsaps ? `${usd(e.usd)} base forfeiture exposure for ${e.latePsaps} late 911 centre notice${e.latePsaps === 1 ? '' : 's'}, ${e.cite}` : `No late 911 centre notices, so no exposure under ${e.cite}`,
+  basis: 'FCC 23-81 para. 49 prices each late PSAP notice at $10,000 for the first 500, $5,000 for the next 500, $1,000 after. It is the FCC proposed formula in a Notice of Apparent Liability, an estimate and not an assessed penalty.',
+});
+const dutyView = (o, tz) => ({
+  id: o.id, duty: obligationLabel(o), dueAt: o.dueAt, dueLocal: formatZoned(o.dueAt, tz), exposureUsd: o.exposureUsd ?? null, minutesLeft: o.minutesLeft, status: o.status, provisional: o.provisional,
+  provisionalReason: o.provisionalReason, clause: o.clause, clauseText: o.clauseText, doneAt: o.doneAt, doneLocal: o.doneAt ? formatZoned(o.doneAt, tz) : null, lateMinutes: o.lateMinutes,
 });
 
 export async function assessOutageAction(args = {}, context) {
@@ -323,11 +356,13 @@ export async function assessOutageAction(args = {}, context) {
   const v = await service.getOutage(issueKey);
   if (!v) return { issueKey, declared: false, note: `No outage is declared on ${issueKey}. A person declares it in the Ringdown panel; Ringdown does not infer outages.` };
   const a = v.assessment;
+  const tz = await zoneFor({});
   return {
-    issueKey, declared: true, verdict: a.verdict, state: a.state, discoveredAt: a.discoveredAt,
+    issueKey, declared: true, verdict: a.verdict, state: a.state, discoveredAt: a.discoveredAt, discoveredLocal: formatZoned(a.discoveredAt, tz), timeZone: tz,
+    exposure: exposureView(a.exposure),
     meter: { subscribers: a.meter.subscribers, durationMin: Math.round(a.meter.durationMin), userMinutes: a.meter.userMinutes, threshold: a.meter.threshold, reportableAt: a.meter.reportableAt },
-    duties: a.obligations.filter((o) => o.kind !== 'CONTACT_CONFIRM').map(dutyView),
-    staleContacts: a.obligations.filter((o) => o.kind === 'CONTACT_CONFIRM').map(dutyView),
+    duties: a.obligations.filter((o) => o.kind !== 'CONTACT_CONFIRM').map((o) => dutyView(o, tz)),
+    staleContacts: a.obligations.filter((o) => o.kind === 'CONTACT_CONFIRM').map((o) => dutyView(o, tz)),
     warnings: a.warnings, notModelled: a.notModelled,
     note: 'Deterministic duties computed from the recorded facts under 47 CFR 4.9. provisional means a fact is unknown or the outage is still short of a threshold; the clock already runs from discovery. Ringdown calls no one and files nothing.',
   };
@@ -368,11 +403,11 @@ export async function logNotificationAction(args = {}, context) {
       prompt: 'Ask the person: did you already make this notice yourself (telephone and written for a PSAP, NORS for the FCC)? Ringdown records only a notice a human already made. If yes, call this action again with confirmedByPerson=true, the channel, and the time it was made.',
     };
   }
-  const r = await logAs({ args: { ...args, atText: args.madeAt }, context: { ...context, accountId: by }, tz: 'UTC' });
+  const r = await logAs({ args: { ...args, atText: args.madeAt }, context: { ...context, accountId: by }, tz: await zoneFor({}) });
   if (!r.ok) return { error: r.errors.join('; ') };
   return {
-    logged: true, duty: obligationLabel(ob), madeAt: r.notification.at, lateMinutes: r.notification.lateMinutes, receiptSeq: r.receipt.seq, receiptHash: r.receipt.hash,
-    nextVerdict: r.assessment.nextDuty ? `Next open duty: ${obligationLabel(r.assessment.nextDuty)} due ${r.assessment.nextDuty.dueAt}` : 'No open duties on this outage.',
+    logged: true, duty: obligationLabel(ob), madeAt: r.notification.at, madeLocal: formatZoned(r.notification.at, await zoneFor({})), lateMinutes: r.notification.lateMinutes, receiptSeq: r.receipt.seq, receiptHash: r.receipt.hash,
+    nextVerdict: r.assessment.nextDuty ? `Next open duty: ${obligationLabel(r.assessment.nextDuty)} due ${formatZoned(r.assessment.nextDuty.dueAt, await zoneFor({}))}` : 'No open duties on this outage.',
   };
 }
 
@@ -383,11 +418,13 @@ export async function listDueObligations(args = {}, context) {
   const visible = keys.length ? await visibleIssueKeys(keys) : { keys: new Set() };
   if (visible.error) return { error: visible.error };
   const board = await service.listOutages({ visibleKeys: visible.keys });
+  const tz = await zoneFor({});
+  const exposure = exposureView(board.live.reduce((t, x) => ({ latePsaps: t.latePsaps + x.assessment.exposure.latePsaps, usd: t.usd + x.assessment.exposure.usd, cite: x.assessment.exposure.cite }), { latePsaps: 0, usd: 0, cite: 'FCC 23-81 para. 49 (proposed base forfeiture)' }));
   const items = board.live.flatMap((x) => x.assessment.obligations
     .filter((o) => o.kind !== 'CONTACT_CONFIRM' && o.status !== 'done' && o.minutesLeft <= within)
-    .map((o) => ({ issueKey: x.outage.issueKey, ...dutyView(o) })))
+    .map((o) => ({ issueKey: x.outage.issueKey, ...dutyView(o, tz) })))
     .sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt)).slice(0, 50);
-  return { asOf: service.now().toISOString(), withinMinutes: within, count: items.length, items, note: 'Open duties across outages you can see, overdue first. Deterministic, computed at read time.' };
+  return { asOf: service.now().toISOString(), timeZone: tz, withinMinutes: within, exposure, count: items.length, items, note: 'Open duties across outages you can see, overdue first. Deterministic, computed at read time.' };
 }
 
 // --- scheduledTrigger ---------------------------------------------------------

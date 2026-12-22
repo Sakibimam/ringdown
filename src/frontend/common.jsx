@@ -6,7 +6,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Text, Heading, Lozenge, Button, SectionMessage, Stack, Inline, Box, xcss, ProgressBar, CodeBlock, Strong, Em,
 } from '@forge/react';
-import { formatLocal } from '../part4/time.js';
+import { formatZoned } from '../part4/time.js';
 
 export const card = xcss({
   borderColor: 'color.border', borderStyle: 'solid', borderWidth: 'border.width',
@@ -88,7 +88,7 @@ export function Errors({ errors, onClose }) {
 
 /** The live user-minute meter: the number a NOC lead is racing. */
 export function Meter({ meter, tz }) {
-  const crossesLabel = meter.reportableAt ? formatLocal(meter.reportableAt, tz) : 'n/a';
+  const crossesLabel = meter.reportableAt ? formatZoned(meter.reportableAt, tz) : 'n/a';
   return (
     <Box xcss={card}>
       <Stack space="space.100">
@@ -107,6 +107,9 @@ export function Meter({ meter, tz }) {
   );
 }
 
+export const usd = (n) => `$${n.toLocaleString('en-US')}`;
+export const EXPOSURE_CITE = 'FCC 23-81 para. 49, the FCC\'s proposed base-forfeiture scale';
+
 /** One duty: name, due time, countdown, status, quoted clause. */
 export function DutyCard({ o, tz, nowMs, actions }) {
   const status = statusOf(o, nowMs);
@@ -122,13 +125,16 @@ export function DutyCard({ o, tz, nowMs, actions }) {
         </Inline>
         {status === 'done' ? (
           <Text>
-            Logged {formatLocal(o.doneAt, tz)}{o.lateMinutes ? `, ${o.lateMinutes} min after the deadline` : ', before the deadline'}.
+            Logged {formatZoned(o.doneAt, tz)}{o.lateMinutes ? `, ${o.lateMinutes} min after the deadline` : ', before the deadline'}.
           </Text>
         ) : (
           <Text>
-            Due <Strong>{formatLocal(o.dueAt, tz)}</Strong>: <Strong>{countdown(left)}</Strong>
+            Due <Strong>{formatZoned(o.dueAt, tz)}</Strong>: <Strong>{countdown(left)}</Strong>
           </Text>
         )}
+        {o.exposureUsd ? (
+          <Text><Strong>{usd(o.exposureUsd)} base forfeiture exposure</Strong> for this late 911 centre notice, {EXPOSURE_CITE}.</Text>
+        ) : null}
         {o.provisional && status !== 'done' ? (
           <Text>Provisional: {safeText(o.provisionalReason || 'a fact is not yet known')}. The clock already runs from discovery.</Text>
         ) : null}

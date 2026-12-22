@@ -11,7 +11,7 @@
 // - Every write appends to one SHA-256 hash-chained receipt log.
 import { assessOutage, contactFreshness, validateOutageInput, FACTS, FACT_VALUES } from '../part4/engine.js';
 import { draftNotice } from '../part4/notice.js';
-import { validZone } from '../part4/time.js';
+import { validZone, plural } from '../part4/time.js';
 import { hashObject, sha256 } from './hash.js';
 import { parseDirectory } from './directory.js';
 import { buildDirectoryObjects } from './graph.js';
@@ -47,7 +47,7 @@ const KIND_LABEL = {
   PSAP_NOTICE: 'PSAP notice', PSAP_FOLLOWUP: 'PSAP follow-up', FCC_NOTIFICATION: 'FCC notification',
   FCC_INITIAL: 'FCC initial report', FCC_FINAL: 'FCC final report', CONTACT_CONFIRM: 'Contact confirmation',
 };
-export const DEFAULT_CONFIG = { provider: { name: '', contactName: '', phone: '', email: '', timezone: 'UTC' }, policy: { enforceTeam: true } };
+export const DEFAULT_CONFIG = { provider: { name: '', contactName: '', phone: '', email: '', timezone: '' }, policy: { enforceTeam: true } };
 
 const fail = (...errors) => ({ ok: false, errors: errors.flat() });
 const clean = (v, max) => String(v ?? '').trim().slice(0, max);
@@ -157,14 +157,14 @@ export function createService({ kv, now = () => new Date(), idGen, receiptTags =
         provider: {
           name: clean(provider.name ?? prev.provider.name, 120), contactName: clean(provider.contactName ?? prev.provider.contactName, 80),
           phone: clean(provider.phone ?? prev.provider.phone, 40), email: clean(provider.email ?? prev.provider.email, 120),
-          timezone: clean(provider.timezone ?? prev.provider.timezone, 60) || 'UTC',
+          timezone: clean(provider.timezone ?? prev.provider.timezone, 60),
         },
         policy: { enforceTeam: (policy.enforceTeam ?? prev.policy.enforceTeam) !== false },
       };
       const errors = [];
       if (next.provider.phone && next.provider.phone.replace(/\D/g, '').length < 10) errors.push('provider phone needs at least 10 digits');
       if (next.provider.email && !EMAIL.test(next.provider.email)) errors.push('provider email is not valid');
-      if (!validZone(next.provider.timezone)) errors.push(`unknown time zone ${next.provider.timezone}`);
+      if (next.provider.timezone && !validZone(next.provider.timezone)) errors.push(`unknown time zone ${next.provider.timezone}`);
       if (errors.length) return fail(errors);
       await kv.set('config:main', next);
       const changed = [...Object.keys(next.provider).filter((k) => next.provider[k] !== prev.provider[k]).map((k) => `provider.${k}`),
@@ -197,7 +197,7 @@ export function createService({ kv, now = () => new Date(), idGen, receiptTags =
       const v = await view(outage, ctx);
       const receipt = await appendReceipt({
         action: 'outage-declared', issueKey: key, by: input.by, outageHash: hashObject(outage),
-        detail: `Declared ${outage.serviceType} outage on ${areaIds.length} area(s), started ${outage.startAt}, discovered ${outage.discoveredAt}`,
+        detail: `Declared ${outage.serviceType} outage on ${plural(areaIds.length, 'area')}, started ${outage.startAt}, discovered ${outage.discoveredAt}`,
         discoveredAt: outage.discoveredAt, startAt: outage.startAt, verdict: v.assessment.verdict,
         dutyIds: v.assessment.obligations.filter((o) => o.kind !== 'CONTACT_CONFIRM').map((o) => o.id),
       });

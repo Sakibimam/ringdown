@@ -9,10 +9,10 @@ import ForgeReconciler, {
   Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle, ModalTransition,
 } from '@forge/react';
 import { invoke, view } from '@forge/bridge';
-import { formatLocal } from '../part4/time.js';
+import { formatZoned, plural } from '../part4/time.js';
 import {
   card, safeText, optionValue, useNow, minutesLeft, countdown, statusOf, STATE, STATUS, dutyName,
-  verdictLozenge, Errors, CodeOut, cardOverdue, cardProvisional, cardDone,
+  verdictLozenge, Errors, CodeOut, cardOverdue, cardProvisional, cardDone, usd, EXPOSURE_CITE,
 } from './common.jsx';
 
 const Col = ({ children }) => <Stack space="space.200">{children}</Stack>;
@@ -38,13 +38,16 @@ function LiveCard({ v, tz, nowMs }) {
         {next ? (
           <>
             <Heading size="large">{countdown(left)}</Heading>
-            <Text><Strong>{dutyName(next)}</Strong> due {formatLocal(next.dueAt, tz)}. {next.clause}.{next.provisional ? ' Provisional: clock runs from discovery.' : ''}</Text>
+            <Text><Strong>{dutyName(next)}</Strong> due {formatZoned(next.dueAt, tz)}. {next.clause}.{next.provisional ? ' Provisional: clock runs from discovery.' : ''}</Text>
           </>
         ) : <Text>No open duty.</Text>}
         <Text>
           {a.meter.userMinutes.toLocaleString('en-US')} of {a.meter.threshold.toLocaleString('en-US')} user-minutes
-          ({a.meter.subscribers.toLocaleString('en-US')} subscribers){overdue ? `, ${overdue} duty(ies) overdue` : ''}. Discovered {formatLocal(a.discoveredAt, tz)}.
+          ({a.meter.subscribers.toLocaleString('en-US')} subscribers){overdue ? `, ${overdue} ${overdue === 1 ? 'duty' : 'duties'} overdue` : ''}. Discovered {formatZoned(a.discoveredAt, tz)}.
         </Text>
+        {a.exposure.latePsaps ? (
+          <Text><Strong>{usd(a.exposure.usd)} base forfeiture exposure</Strong> for {plural(a.exposure.latePsaps, 'late 911 centre notice')}, {EXPOSURE_CITE}.</Text>
+        ) : null}
       </Stack>
     </Box>
   );
@@ -71,7 +74,7 @@ function ImportForm({ onDone }) {
         {result ? (
           <SectionMessage appearance={result.ok ? 'success' : 'error'} title={result.ok ? (result.dryRun ? 'Dry run: every row is valid' : 'Imported') : 'Fix these rows'}>
             <Stack space="space.050">
-              <Text>{result.valid ?? 0} valid row(s){result.saved?.length ? `, ${result.saved.length} saved` : ''}.</Text>
+              <Text>{plural(result.valid ?? 0, 'valid row')}{result.saved?.length ? `, ${result.saved.length} saved` : ''}.</Text>
               {(result.errors || []).slice(0, 12).map((e, i) => <Text key={i}>{safeText(e)}</Text>)}
             </Stack>
           </SectionMessage>
@@ -130,7 +133,6 @@ function SettingsForm({ config, onDone }) {
 }
 
 const App = () => {
-  const [tz, setTz] = useState('UTC');
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
@@ -142,9 +144,7 @@ const App = () => {
   const load = useCallback(async () => {
     try {
       const c = await view.getContext();
-      const zone = c?.timezone || 'UTC';
-      setTz(zone);
-      setData(await invoke('getNoc', { tz: zone }));
+      setData(await invoke('getNoc', { tz: c?.timezone || 'UTC' }));
       setError(null);
     } catch (e) { setError(e.message || 'Could not load the Ringdown NOC'); }
   }, []);
@@ -165,14 +165,14 @@ const App = () => {
   if (error) return (<Stack space="space.100"><SectionMessage appearance="error"><Text>{safeText(error)}</Text></SectionMessage><Button onClick={load}>Retry</Button></Stack>);
   if (!data) return <Spinner label="Loading Ringdown NOC" />;
 
+  const tz = data.tz;
   const overdueTotal = data.live.reduce((n, v) => n + v.assessment.obligations.filter((o) => o.kind !== 'CONTACT_CONFIRM' && statusOf(o, nowMs) === 'overdue').length, 0);
   const staleContacts = data.psaps.filter((p) => p.freshness.stale);
-  const loadReceipts = async () => setReceipts(await invoke('listReceipts', { issueKey: '', limit: 100 }));
+  const loadReceipts = async () => setReceipts(await invoke('listReceipts', { issueKey: '', limit: 100, tz }));
   const psapName = new Map(data.psaps.map((p) => [p.id, p.name]));
 
   return (
     <Stack space="space.200">
-      <Heading size="large">Ringdown NOC</Heading>
       <Text>The clock starts when you find the outage. Every FCC Part 4 and PSAP duty below runs from discovery and quotes its clause. Ringdown calls no one and files nothing; people do, and Ringdown keeps the proof.</Text>
       {notice ? (
         <SectionMessage appearance={notice.appearance}><Stack space="space.100"><Text>{safeText(notice.text)}</Text><Button appearance="subtle" onClick={() => setNotice(null)}>Dismiss</Button></Stack></SectionMessage>
@@ -181,7 +181,7 @@ const App = () => {
 
       <Tabs id="noc">
         <TabList>
-          <Tab>{`Live (${data.live.length})${overdueTotal ? ` ${overdueTotal} overdue` : ''}`}</Tab>
+          <Tab>{`Live ${data.live.length}${overdueTotal ? ` · ${overdueTotal} overdue` : ''}`}</Tab>
           <Tab>Directory</Tab>
           <Tab>{`History (${data.closed.length})`}</Tab>
           <Tab>Receipts</Tab>
@@ -191,8 +191,13 @@ const App = () => {
 
         <TabPanel>
           <Col>
+            {data.exposure.latePsaps ? (
+              <SectionMessage appearance="error" title={`${usd(data.exposure.usd)} base forfeiture exposure across live outages`}>
+                <Text>{plural(data.exposure.latePsaps, 'late 911 centre notice')}, priced by {EXPOSURE_CITE}. A proposed scale in a Notice of Apparent Liability, not an assessed penalty. Times are shown in {tz}.</Text>
+              </SectionMessage>
+            ) : <Text>All times are shown in {tz}.</Text>}
             {staleContacts.length ? (
-              <SectionMessage appearance="warning" title={`${staleContacts.length} PSAP contact(s) older than a year (47 CFR 4.9(h)(1))`}>
+              <SectionMessage appearance="warning" title={`${plural(staleContacts.length, 'PSAP contact')} older than a year (47 CFR 4.9(h)(1))`}>
                 <Text>{staleContacts.map((p) => safeText(p.name)).join('; ')}. Confirm them in the Directory tab before an outage needs them.</Text>
               </SectionMessage>
             ) : null}
@@ -232,11 +237,11 @@ const App = () => {
               }))}
             />
             <Heading size="small">Import</Heading>
-            <ImportForm onDone={(r) => { setNotice({ appearance: 'success', text: `Imported ${r.saved.length} record(s). Sync to Teamwork Graph to publish them.` }); load(); }} />
+            <ImportForm onDone={(r) => { setNotice({ appearance: 'success', text: `Imported ${plural(r.saved.length, 'record')}. Sync to Teamwork Graph to publish them.` }); load(); }} />
             <Heading size="small">Teamwork Graph</Heading>
             <Text>
               Directory records are written to Teamwork Graph so Rovo and search answer "which PSAPs does softswitch A serve and who is the contact". Only directory data is written; outages and receipts stay in Ringdown.
-              {data.connector?.ingestedAt ? ` Last sync ${formatLocal(data.connector.ingestedAt, tz)}: ${data.connector.ingested} objects.` : ' Connect the Ringdown PSAP Directory in Atlassian Administration, then sync.'}
+              {data.connector?.ingestedAt ? ` Last sync ${formatZoned(data.connector.ingestedAt, tz)}: ${data.connector.ingested} objects.` : ' Connect the Ringdown PSAP Directory in Atlassian Administration, then sync.'}
             </Text>
             <Button isDisabled={busy} onClick={() => act(() => invoke('syncDirectory', {}), (r) => r.message)}>Sync directory to Teamwork Graph</Button>
           </Col>
@@ -251,7 +256,7 @@ const App = () => {
                   key: v.outage.issueKey,
                   cells: [
                     { key: 'k', content: v.outage.issueKey + (v.outage.isDemo ? ' (DEMO)' : '') }, { key: 't', content: TYPE[v.outage.serviceType] },
-                    { key: 'd', content: formatLocal(v.outage.discoveredAt, tz) }, { key: 'r', content: formatLocal(v.outage.endAt, tz) },
+                    { key: 'd', content: formatZoned(v.outage.discoveredAt, tz) }, { key: 'r', content: formatZoned(v.outage.endAt, tz) },
                     { key: 'u', content: v.assessment.meter.userMinutes.toLocaleString('en-US') },
                     { key: 'n', content: String(v.notifications.length) },
                     { key: 'l', content: String(v.notifications.filter((n) => n.lateMinutes > 0).length) },
@@ -275,7 +280,7 @@ const App = () => {
                 rows={receipts.receipts.slice().reverse().map((r) => ({
                   key: String(r.seq),
                   cells: [
-                    { key: 'q', content: String(r.seq) }, { key: 't', content: formatLocal(r.at, tz) }, { key: 'i', content: r.issueKey || '' },
+                    { key: 'q', content: String(r.seq) }, { key: 't', content: formatZoned(r.at, tz) }, { key: 'i', content: r.issueKey || '' },
                     { key: 'a', content: r.action }, { key: 'b', content: safeText(r.by || '') }, { key: 'd', content: safeText(r.detail || '') }, { key: 'h', content: r.hash.slice(0, 12) },
                   ],
                 }))}

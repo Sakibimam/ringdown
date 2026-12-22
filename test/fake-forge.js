@@ -38,7 +38,7 @@ const WhereConditions = { beginsWith: (beginsWith) => ({ beginsWith }) };
 // Fake Jira site. issues: key -> REST issue; comments/labels record the clock's
 // writes; hidden: keys that exist but the caller may not see; failComment makes
 // the comment endpoint answer 500.
-export const site = { issues: new Map(), calls: [], comments: new Map(), labels: new Map(), hidden: new Set(), failComment: false, baseUrl: 'https://demo.atlassian.net' };
+export const site = { issues: new Map(), calls: [], comments: new Map(), labels: new Map(), hidden: new Set(), users: new Map(), failComment: false, baseUrl: 'https://demo.atlassian.net' };
 export const addIssue = (key, { summary = 'Outage', projectId = '10001' } = {}) => site.issues.set(key, {
   key, id: String(site.issues.size + 20000), fields: { summary, project: { id: projectId, key: key.split('-')[0] }, status: { name: 'In Progress' } },
 });
@@ -51,6 +51,8 @@ async function requestJira(r, opts = {}) {
     const keys = [...JSON.parse(opts.body).jql.matchAll(/"([A-Z][A-Z0-9_]*-\d+)"/g)].map((m) => m[1]);
     return json(200, { issues: keys.filter((k) => site.issues.has(k) && !site.hidden.has(k)).map((k) => site.issues.get(k)) });
   }
+  const user = /^\/rest\/api\/3\/user\?accountId=(.+)$/.exec(url)?.[1];
+  if (user) return site.users.has(decodeURIComponent(user)) ? json(200, { displayName: site.users.get(decodeURIComponent(user)) }) : json(404, {});
   const comment = /^\/rest\/api\/3\/issue\/([A-Z0-9_]+-\d+)\/comment$/.exec(url)?.[1];
   if (comment && method === 'POST') {
     if (!site.issues.has(comment)) return json(404, {});
@@ -107,6 +109,6 @@ export const callAs = (accountId, functionKey, payload, extension = {}) => index
 );
 
 export const resetAll = () => {
-  mem._map.clear(); site.issues.clear(); site.calls.length = 0; site.comments.clear(); site.labels.clear(); site.hidden.clear(); site.failComment = false;
+  mem._map.clear(); site.issues.clear(); site.calls.length = 0; site.comments.clear(); site.labels.clear(); site.hidden.clear(); site.users.clear(); site.failComment = false;
   twgCalls.length = 0; twg.answers = {}; graphCalls.length = 0;
 };

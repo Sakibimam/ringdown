@@ -124,6 +124,15 @@ const psapKindClauses = (kind) => (kind === '988' ? CLAUSES.psap988 : CLAUSES.ps
  * outage: the stored record. areas/psaps: Map id -> record. notifications: logged by humans.
  * Returns the full duty picture; nothing here writes.
  */
+/**
+ * Base forfeiture for late 911 centre notices, FCC 23-81 para. 49 (a proposed formula, not a final penalty):
+ * $10,000 per PSAP for the first 500, $5,000 for the next 500, $1,000 for each one after.
+ */
+export const EXPOSURE_CITE = 'FCC 23-81 para. 49 (proposed base forfeiture)';
+export function psapForfeiture(n) {
+  return 10000 * Math.min(n, 500) + 5000 * Math.min(Math.max(n - 500, 0), 500) + 1000 * Math.max(n - 1000, 0);
+}
+
 export function assessOutage(outage, { areas, psaps, notifications = [], now }) {
   const ended = Boolean(outage.endAt);
   const discoveredMs = Date.parse(outage.discoveredAt);
@@ -182,6 +191,11 @@ export function assessOutage(outage, { areas, psaps, notifications = [], now }) 
     };
   }).sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt) || a.id.localeCompare(b.id));
 
+  // Late = still unnotified past due, or logged after due. 911 PSAPs only: para. 49 prices PSAPs, not 988 centres.
+  const late = obligations.filter((o) => o.kind === 'PSAP_NOTICE' && o.target.kind === '911' && (o.status === 'overdue' || o.lateMinutes > 0));
+  late.forEach((o, i) => { o.exposureUsd = psapForfeiture(i + 1) - psapForfeiture(i); });
+  const exposure = { latePsaps: late.length, usd: psapForfeiture(late.length), cite: EXPOSURE_CITE };
+
   const duties = obligations.filter((o) => o.kind !== 'CONTACT_CONFIRM' && o.kind !== 'PSAP_FOLLOWUP');
   const verdict = !duties.length ? 'none-on-recorded-facts' : duties.some((o) => !o.provisional) ? 'reportable' : 'provisional';
   const open = obligations.filter((o) => o.kind !== 'CONTACT_CONFIRM' && o.status !== 'done');
@@ -190,7 +204,7 @@ export function assessOutage(outage, { areas, psaps, notifications = [], now }) 
     endAt: outage.endAt || null, meter: m, verdict, obligations, nextDuty: open[0] || null,
     state: !ended ? 'active' : open.length ? 'restored' : 'closed',
     overdue: obligations.filter((o) => o.status === 'overdue' && o.kind !== 'CONTACT_CONFIRM').length,
-    warnings,
+    exposure, warnings,
     // Criteria the record does not carry, so a verdict of none-on-recorded-facts never reads as a clearance.
     notModelled: outage.serviceType === 'voip' ? [] : ['OC3-minute criterion (47 CFR 4.9(a)(2) and (f)(2)) is not part of this record: confirm separately.'],
   };

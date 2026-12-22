@@ -242,3 +242,35 @@ test('every KVS key a flow writes is a legal Forge key', async () => {
   await index.clock();
   for (const key of mem._map.keys()) assert.match(key, /^[a-zA-Z0-9:._#-]{1,500}$/, key);
 });
+
+test('one zone everywhere: site zone beats the viewer zone, receipts show names and local times with real plurals', async () => {
+  await ready();
+  await asNoc('saveConfig', { provider: { timezone: 'America/New_York' } });
+  site.users.set('noc-lead', 'Dana Okafor');
+  const r = await asNoc('declareOutage', declarePayload({ tz: 'Asia/Calcutta', discoveredText: '2026-12-21 09:12', startText: '-25m' }));
+  assert.equal(r.ok, true, JSON.stringify(r));
+  assert.equal(r.outage.discoveredAt, '2026-12-21T14:12:00.000Z', '09:12 read in New York, not Kolkata');
+  const panel = await asNoc('getPanel', { tz: 'Asia/Calcutta' }, { issue: { key: 'INC-204', id: '20000' } });
+  assert.equal(panel.tz, 'America/New_York');
+  const declared = panel.receipts.find((x) => x.action === 'outage-declared');
+  assert.equal(declared.by, 'Dana Okafor');
+  assert.match(declared.detail, /on 1 area, started 2026-12-21 08:47 EST, discovered 2026-12-21 09:12 EST/);
+  assert.doesNotMatch(declared.detail, /\dT\d\d:\d\d|area\(s\)/);
+});
+
+test('exposure reaches the Rovo answer and the MCP list: overdue 911 notices priced under FCC 23-81 para. 49, local times', async () => {
+  await ready();
+  await asNoc('saveConfig', { provider: { timezone: 'America/New_York' } });
+  const r = await asNoc('declareOutage', declarePayload({ discoveredText: '-45m', startText: '-10m' }));
+  assert.equal(r.ok, true, JSON.stringify(r));
+  const a = await index.assessOutageAction({ issueKey: 'INC-204' }, { accountId: 'noc-lead' });
+  assert.equal(a.exposure.baseForfeitureUsd, 10000 * a.exposure.latePsaps);
+  assert.ok(a.exposure.latePsaps >= 1);
+  assert.match(a.exposure.text, /^\$[\d,]+ base forfeiture exposure for \d+ late 911 centre notices?, FCC 23-81 para\. 49/);
+  assert.equal(a.timeZone, 'America/New_York');
+  assert.match(a.duties.find((d) => d.status === 'overdue').dueLocal, /^\d{4}-\d\d-\d\d \d\d:\d\d E[SD]T$/);
+  const due = await index.listDueObligations({ withinMinutes: 60 }, { accountId: 'noc-lead' });
+  assert.equal(due.exposure.baseForfeitureUsd, a.exposure.baseForfeitureUsd);
+  const noc = await asNoc('getNoc', {});
+  assert.equal(noc.exposure.usd, a.exposure.baseForfeitureUsd);
+});

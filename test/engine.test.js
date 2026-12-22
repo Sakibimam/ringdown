@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { assessOutage, meter, contactFreshness, validateOutageInput } from '../src/part4/engine.js';
+import { assessOutage, psapForfeiture, meter, contactFreshness, validateOutageInput } from '../src/part4/engine.js';
 import { CLAUSES } from '../src/part4/clauses.js';
 
 const MIN = 60000;
@@ -205,4 +205,30 @@ test('every obligation the engine emits quotes text found in the snapshot', () =
     for (const o of a.obligations) { seen++; assert.ok(ecfr.includes(o.clauseText), `${serviceType} ${o.id}: ${o.clauseText.slice(0, 60)}`); assert.match(o.clause, /^47 CFR 4\.9\(/); }
   }
   assert.ok(seen >= 20);
+});
+
+test('FCC 23-81 para. 49 forfeiture scale: $10,000 first 500, $5,000 next 500, $1,000 after', () => {
+  assert.equal(psapForfeiture(0), 0);
+  assert.equal(psapForfeiture(3), 30000);
+  assert.equal(psapForfeiture(500), 5000000);
+  assert.equal(psapForfeiture(501), 5005000);
+  assert.equal(psapForfeiture(1000), 7500000);
+  assert.equal(psapForfeiture(1001), 7501000);
+});
+
+test('exposure counts late 911 PSAP notices (overdue or logged late), never 988 or on-time ones', () => {
+  const facts = { affects911: 'yes', affects988: 'yes', specialOffices: 'no' };
+  const early = run(base({ facts }), { nowMin: 20 });
+  assert.deepEqual([early.exposure.latePsaps, early.exposure.usd], [0, 0]);
+  const both = run(base({ facts }), { nowMin: 60 });
+  assert.equal(both.exposure.latePsaps, 2);
+  assert.equal(both.exposure.usd, 20000);
+  assert.match(both.exposure.cite, /FCC 23-81 para\. 49/);
+  assert.equal(get(both, 'PSAP_NOTICE:p1').exposureUsd, 10000);
+  assert.equal(get(both, 'PSAP_NOTICE:q1').exposureUsd, undefined);
+  const lateLog = [{ obligationId: 'PSAP_NOTICE:p1', at: at(50) }];
+  const one = run(base({ facts }), { nowMin: 60, notifications: lateLog });
+  assert.equal(one.exposure.latePsaps, 2);
+  const onTime = run(base({ facts }), { nowMin: 60, notifications: [{ obligationId: 'PSAP_NOTICE:p1', at: at(30) }] });
+  assert.equal(onTime.exposure.latePsaps, 1);
 });

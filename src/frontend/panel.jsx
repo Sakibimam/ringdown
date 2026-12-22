@@ -9,10 +9,10 @@ import ForgeReconciler, {
   Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle, ModalTransition,
 } from '@forge/react';
 import { invoke, view } from '@forge/bridge';
-import { formatLocal } from '../part4/time.js';
+import { formatLocal, formatZoned, plural } from '../part4/time.js';
 import {
   card, safeText, optionValue, optionValues, useNow, minutesLeft, countdown, statusOf, STATUS, STATE, dutyName,
-  verdictLozenge, Errors, Meter, DutyCard, CodeOut, cardOverdue, cardProvisional, cardDone,
+  verdictLozenge, Errors, Meter, DutyCard, CodeOut, cardOverdue, cardProvisional, cardDone, usd, EXPOSURE_CITE,
 } from './common.jsx';
 
 const FACT_OPTIONS = [{ label: 'Unknown (clock runs)', value: 'unknown' }, { label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }];
@@ -218,7 +218,7 @@ const App = () => {
   }
   if (!data || !ctx) return <Spinner label="Loading Ringdown" />;
   if (data.error) return <SectionMessage appearance="warning"><Text>{safeText(data.error)}</Text></SectionMessage>;
-  const tz = ctx.tz;
+  const tz = data.tz;
 
   const close = () => setModal(null);
   const done = (text) => { close(); setNotice({ appearance: 'success', text }); load(); };
@@ -277,13 +277,16 @@ const App = () => {
           {next ? (
             <>
               <Heading size="large">{countdown(nextLeft)}</Heading>
-              <Text><Strong>{dutyName(next)}</Strong> due {formatLocal(next.dueAt, tz)} ({next.clause}).{next.provisional ? ' Provisional: the clock runs from discovery.' : ''}</Text>
+              <Text><Strong>{dutyName(next)}</Strong> due {formatZoned(next.dueAt, tz)} ({next.clause}).{next.provisional ? ' Provisional: the clock runs from discovery.' : ''}</Text>
             </>
           ) : (<Heading size="medium">Every duty on the recorded facts is logged</Heading>)}
           <Text>
-            Discovered {formatLocal(a.discoveredAt, tz)} ({tz}), started {formatLocal(a.startAt, tz)}
-            {a.endAt ? `, restored ${formatLocal(a.endAt, tz)}` : ', still running'}.
+            Discovered {formatZoned(a.discoveredAt, tz)}, started {formatZoned(a.startAt, tz)}
+            {a.endAt ? `, restored ${formatZoned(a.endAt, tz)}` : ', still running'}. All times in {tz}.
           </Text>
+          {a.exposure.latePsaps ? (
+            <Text><Strong>{usd(a.exposure.usd)} base forfeiture exposure</Strong> for {plural(a.exposure.latePsaps, 'late 911 centre notice')}, {EXPOSURE_CITE}.</Text>
+          ) : null}
         </Stack>
       </Box>
 
@@ -345,7 +348,7 @@ const App = () => {
         rows={data.receipts.slice().reverse().map((r) => ({
           key: String(r.seq),
           cells: [
-            { key: 'q', content: String(r.seq) }, { key: 't', content: formatLocal(r.at, tz) }, { key: 'a', content: r.action },
+            { key: 'q', content: String(r.seq) }, { key: 't', content: formatZoned(r.at, tz) }, { key: 'a', content: r.action },
             { key: 'b', content: safeText(r.by || '') }, { key: 'd', content: safeText(r.detail || '') }, { key: 'h', content: r.hash.slice(0, 12) },
           ],
         }))}
@@ -405,7 +408,7 @@ function DraftModal({ data, duty, onClose, onLog }) {
           {draft ? (
             <>
               {draft.missing.length ? (
-                <SectionMessage appearance="warning" title={`${draft.missing.length} field(s) marked MISSING`}>
+                <SectionMessage appearance="warning" title={`${plural(draft.missing.length, 'field')} marked MISSING`}>
                   <Text>The outage record does not hold {draft.missing.join(', ')}. Fill them in the Facts and details form, or add them by hand before you phone. Ringdown never invents a field.</Text>
                 </SectionMessage>
               ) : <SectionMessage appearance="success"><Text>Every 47 CFR 4.9(h)(2) material-information field is filled from the record.</Text></SectionMessage>}
