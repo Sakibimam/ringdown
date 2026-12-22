@@ -5,3 +5,8 @@ node_modules/
 *.log
 *.tmp.mjs
 *.tmp.yml
+film/cap/
+film/*.mp4
+film/remotion/out/
+film/remotion/public/clips/
+film/*.png
